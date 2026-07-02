@@ -1,0 +1,240 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@keyframes checkmark-pop {
+  0%   { transform: scale(0); opacity: 0; }
+  60%  { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes fade-slide-up {
+  0%   { opacity: 0; transform: translateY(16px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.animate-checkmark { animation: checkmark-pop 0.55s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+.animate-fade-up   { animation: fade-slide-up 0.35s ease-out forwards; }
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+@layer base {
+  :root {
+    /* brand navy #1B3A5F = hsl(213 56% 24%) */
+    /* brand gold #E5B53F = hsl(43 76% 57%)  */
+    --background: 0 0% 100%;
+    --foreground: 213 56% 24%;
+    --card: 0 0% 100%;
+    --card-foreground: 213 56% 24%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 213 56% 24%;
+    --primary: 213 56% 24%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 43 76% 57%;
+    --secondary-foreground: 213 56% 24%;
+    --muted: 210 20% 96%;
+    --muted-foreground: 215 16% 47%;
+    --accent: 43 76% 57%;
+    --accent-foreground: 213 56% 24%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 43 76% 57%;
+    --radius: 0.75rem;
+  }
+
+  * {
+    @apply border-border;
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Brand defaults for headings — color/weight/tracking only.
+     Structural properties (line-height, overflow) are in the unlayered
+     rule below, which reliably beats @layer utilities. */
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-bold text-foreground;
+    letter-spacing: -0.02em;
+    padding-bottom: 0.12em;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #FAF5EC; }
+  ::-webkit-scrollbar-thumb {
+    background: #1B3A5F;
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: #E5B53F; }
+}
+
+@layer components {
+  .section-padding {
+    @apply py-20 px-4 md:px-8 lg:px-16;
+  }
+
+  .container-max {
+    @apply max-w-7xl mx-auto;
+  }
+
+  .btn-primary {
+    @apply bg-primary-600 hover:bg-primary-700 text-white font-semibold px-6 py-3 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg active:scale-[0.98];
+  }
+
+  .btn-accent {
+    @apply bg-accent-500 hover:bg-accent-600 text-primary-700 font-semibold px-6 py-3 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg active:scale-[0.98];
+  }
+
+  .btn-outline {
+    @apply border-2 border-white text-white hover:bg-white hover:text-primary-600 font-semibold px-6 py-3 rounded-lg transition-all duration-200;
+  }
+
+  .card-hover {
+    @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-xl;
+  }
+
+  /* Navy gradient — used for icon badges, CTA sections, avatars */
+  .gradient-primary {
+    background: linear-gradient(135deg, #0F2944 0%, #1B3A5F 100%);
+  }
+
+  /* Gold gradient — decorative accents */
+  .gradient-gold {
+    background: linear-gradient(135deg, #C99A2E 0%, #E5B53F 100%);
+  }
+
+  /* Hero overlay — deep navy */
+  .gradient-hero {
+    background: linear-gradient(
+      to bottom right,
+      rgba(15, 41, 68, 0.93) 0%,
+      rgba(20, 48, 80, 0.85) 60%,
+      rgba(27, 58, 95, 0.78) 100%
+    );
+  }
+
+  /* Heading accent — navy to gold sweep */
+  .text-gradient {
+    background: linear-gradient(135deg, #1B3A5F 0%, #A67A20 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Eyebrow label style */
+  .eyebrow {
+    @apply inline-flex items-center gap-2 bg-accent-50 text-accent-700 rounded-full px-4 py-1.5 text-sm font-semibold uppercase tracking-widest;
+  }
+
+  .input-field {
+    @apply w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent-400 focus:border-accent-400 transition-all duration-200 bg-white text-gray-800 placeholder-gray-400;
+  }
+
+  .section-title {
+    @apply text-3xl md:text-4xl lg:text-5xl font-bold;
+    display: block;
+    line-height: 1.25;
+    overflow: visible;
+    padding-bottom: 0.15em;
+    padding-top: 0.05em;
+  }
+
+  .section-subtitle {
+    @apply text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed;
+  }
+}
+
+@layer utilities {
+  .animation-delay-200 { animation-delay: 200ms; }
+  .animation-delay-400 { animation-delay: 400ms; }
+  .animation-delay-600 { animation-delay: 600ms; }
+  .animation-delay-800 { animation-delay: 800ms; }
+}
+
+/* ─── Heading typography reset ─────────────────────────────────────────────────
+   UNLAYERED — placed outside all @layer blocks so it has the highest cascade
+   priority among normal author declarations, beating every @layer rule including
+   @layer utilities. This is why Tailwind's text-5xl / text-6xl / text-7xl which
+   set line-height:1 cannot override this rule.
+
+   WHY line-height:1 causes the bg-clip-text clipping:
+     background-clip:text paints the gradient only within the element's background
+     paint area (the inline line box). At line-height:1, the line box equals exactly
+     the font's em square. Glyph ink for italic ascender overstrokes and descenders
+     (g, y, p, q, j — and the bottom stroke of b) extends below/above the em square.
+     That ink is color:transparent with no gradient behind it → visually invisible.
+
+   line-height:1.18 expands the line box 18% which covers descenders in Inter.
+   The padding-bottom:0.12em on bg-clip-text spans (see each component) additionally
+   extends the gradient paint area below the content edge.
+   ─────────────────────────────────────────────────────────────────────────── */
+h1, h2, h3, h4, h5, h6 {
+  line-height: 1.18;
+}
+
+@keyframes ticker-scroll {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-ticker {
+  animation: ticker-scroll 35s linear infinite;
+  will-change: transform;
+}
+
+.animate-ticker:hover {
+  animation-play-state: paused;
+}
+
+@keyframes shimmer {
+  0%   { transform: translateX(-100%) skewX(-12deg); }
+  100% { transform: translateX(200%) skewX(-12deg); }
+}
+
+.animate-shimmer {
+  animation: shimmer 3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ticker {
+    animation: none;
+  }
+}
+
+/* Chat window message area */
+.chat-scroll::-webkit-scrollbar { width: 5px; }
+.chat-scroll::-webkit-scrollbar-track { background: transparent; }
+.chat-scroll::-webkit-scrollbar-thumb {
+  background: #cbd5e0;
+  border-radius: 10px;
+}
+.chat-scroll::-webkit-scrollbar-thumb:hover { background: #a0aec0; }
+.chat-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e0 transparent;
+}
+
+/* Booking modal scrollable content area */
+.booking-scroll::-webkit-scrollbar { width: 6px; }
+.booking-scroll::-webkit-scrollbar-track { background: transparent; }
+.booking-scroll::-webkit-scrollbar-thumb {
+  background: rgba(229, 181, 63, 0.25);
+  border-radius: 10px;
+}
+.booking-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(229, 181, 63, 0.5);
+}
+.booking-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(229, 181, 63, 0.25) transparent;
+}
