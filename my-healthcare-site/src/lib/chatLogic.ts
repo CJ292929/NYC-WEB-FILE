@@ -76,6 +76,7 @@ export function getGreeting(): string {
 export function getInitialActions(): QuickAction[] {
   return [
     { id: 'ia-book', label: '📅 Book Appointment', action: 'book' },
+    { id: 'ia-ask', label: '💬 Ask a Question', action: 'ask' },
   ]
 }
 
@@ -107,7 +108,7 @@ export function getFarewellResponse(): string {
 }
 
 export function generateSessionId(): string {
-  return `chat_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
+  return `chat_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`
 }
 
 export function getFAQById(id: string): FAQ | undefined {

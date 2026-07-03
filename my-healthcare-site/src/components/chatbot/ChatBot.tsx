@@ -2,29 +2,21 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { ChatMessage, QuickAction } from '@/types/chat'
-import { FAQS } from '@/data/faqs'
-import {
-  matchFAQ,
-  detectIntent,
-  getGreeting,
-  getInitialActions,
-  getNoMatchResponse,
-  getBookingResponse,
-  getFarewellResponse,
-  generateSessionId,
-  getFAQById,
-  getActionsForFAQ,
-  getCommonFAQActions,
-  getCategoryFAQActions,
-} from '@/lib/chatLogic'
+import { getInitialActions, generateSessionId } from '@/lib/chatLogic'
 import ChatButton from './ChatButton'
 import ChatWindow from './ChatWindow'
 import BookingPrompt from './BookingPrompt'
 
 type LeadStep = 'idle' | 'offered' | 'asked_name' | 'asked_phone' | 'done'
 
+const BOOK_ACTION: QuickAction = {
+  id: 'always-book',
+  label: '📅 Book an Appointment Now',
+  action: 'book',
+}
+
 function uid() {
-  return Math.random().toString(36).substr(2, 9)
+  return Math.random().toString(36).slice(2, 11)
 }
 
 function botMsg(content: string, actions?: QuickAction[]): ChatMessage {
@@ -51,19 +43,23 @@ export default function ChatBot() {
   const [leadStep, setLeadStep] = useState<LeadStep>('idle')
   const [leadName, setLeadName] = useState('')
   const [showBookingPrompt, setShowBookingPrompt] = useState(false)
+  const [conversationStarted, setConversationStarted] = useState(false)
   const initialized = useRef(false)
   const online = isBusinessHours()
 
   const addMessage = useCallback((msg: ChatMessage) => {
-    setMessages((prev) => [...prev, msg])
+    setMessages(prev => [...prev, msg])
   }, [])
 
+  // Every bot response always ends with a booking button
   const respond = useCallback(
-    (content: string, actions?: QuickAction[], delay = 850) => {
+    (content: string, extraActions?: QuickAction[], delay = 900) => {
       setIsTyping(true)
       setTimeout(() => {
         setIsTyping(false)
-        setMessages((prev) => [...prev, botMsg(content, actions)])
+        const otherActions = (extraActions ?? []).filter(a => a.action !== 'book')
+        const actions = [...otherActions, BOOK_ACTION]
+        setMessages(prev => [...prev, botMsg(content, actions)])
       }, delay)
     },
     []
@@ -102,7 +98,7 @@ export default function ChatBot() {
   }, [online])
 
   const handleToggle = useCallback(() => {
-    setIsOpen((prev) => {
+    setIsOpen(prev => {
       if (!prev) {
         initChat()
         setHasNotification(false)
@@ -139,6 +135,7 @@ export default function ChatBot() {
     return () => document.removeEventListener('mouseleave', handler)
   }, [isOpen, initChat])
 
+  // Lead capture step handler
   const handleLeadFlow = useCallback(
     (text: string): boolean => {
       if (leadStep === 'offered') {
@@ -148,10 +145,7 @@ export default function ChatBot() {
           respond("Great! What's your name?")
         } else {
           setLeadStep('done')
-          respond('No problem! Is there anything else I can help with?', [
-            { id: 'lf-book', label: '📅 Book Appointment', action: 'book' },
-            { id: 'lf-q', label: '💬 More Questions', action: 'category', value: 'questions' },
-          ])
+          respond('No problem! Feel free to ask any other questions or book online anytime.')
         }
         return true
       }
@@ -166,11 +160,7 @@ export default function ChatBot() {
       if (leadStep === 'asked_phone') {
         setLeadStep('done')
         respond(
-          `Perfect! Someone from our team will call you at ${text} within 2 hours during business hours. Is there anything else I can help with?`,
-          [
-            { id: 'lf-book2', label: '📅 Book Online Instead', action: 'book' },
-            { id: 'lf-q2', label: '💬 More Questions', action: 'category', value: 'questions' },
-          ]
+          `Perfect! Someone from our team will call you at ${text} within 2 business hours. Is there anything else I can help you with?`
         )
         saveToAPI({ userName: leadName, userPhone: text, status: 'active' })
         return true
@@ -181,9 +171,49 @@ export default function ChatBot() {
     [leadStep, leadName, respond, saveToAPI]
   )
 
+  // Fetch AI response from the knowledge base API
+  const fetchKnowledgeResponse = useCallback(
+    async (text: string) => {
+      setIsTyping(true)
+
+      // Build history from last 10 messages for context
+      const history = messages.slice(-10).map(m => ({
+        role: (m.type === 'user' ? 'user' : 'bot') as 'user' | 'bot',
+        content: m.content,
+      }))
+
+      try {
+        const res = await fetch('/api/chat/message', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text, history }),
+        })
+
+        const data = await res.json()
+        setIsTyping(false)
+
+        const otherActions = ((data.actions ?? []) as QuickAction[]).filter(
+          a => a.action !== 'book'
+        )
+        setMessages(prev => [
+          ...prev,
+          botMsg(data.content, [...otherActions, BOOK_ACTION]),
+        ])
+      } catch {
+        setIsTyping(false)
+        respond(
+          "I'm having trouble connecting right now. Please call us at 347-997-0221 or try again in a moment.",
+          [{ id: 'err-call', label: '📞 Call 347-997-0221', action: 'call' }]
+        )
+      }
+    },
+    [messages, respond]
+  )
+
   const handleSendMessage = useCallback(
     (text: string) => {
       addMessage(userMsg(text))
+      setConversationStarted(true)
       const newCount = messageCount + 1
       setMessageCount(newCount)
 
@@ -193,70 +223,60 @@ export default function ChatBot() {
         return
       }
 
-      const intent = detectIntent(text)
-
-      if (intent === 'greeting') {
-        respond(getGreeting(), getInitialActions())
-        return
-      }
-      if (intent === 'farewell') {
-        respond(getFarewellResponse())
-        return
-      }
-      if (intent === 'booking') {
-        const r = getBookingResponse()
-        respond(r.content, r.actions)
-        return
-      }
-      if (intent === 'contact') {
+      // Greetings — handle locally
+      if (/^(hi|hello|hey|good morning|good afternoon|good evening)\b/i.test(text)) {
         respond(
-          "You can reach us at 347-997-0221 or email info@nychomerehab.com. We're available 7 days a week!",
-          [
-            { id: 'ct-call', label: '📞 Call Now', action: 'call' },
-            { id: 'ct-book', label: '📅 Book Appointment', action: 'book' },
-          ]
+          "Hi there! 👋 I'm here to help with questions about NYC Home Rehab Physical Therapy. What would you like to know?"
         )
         return
       }
 
-      const matches = matchFAQ(text)
-      if (matches.length > 0 && matches[0].score >= 2) {
-        const best = matches[0].faq
-        respond(best.answer, getActionsForFAQ(best))
-        saveToAPI({ questionAsked: text, faqMatched: best.id, intent, messageCount: newCount })
+      // Farewells
+      if (/^(bye|goodbye|thanks|thank you|that's all|thats all|done)\b/i.test(text)) {
+        respond(
+          "Thanks for chatting with us! 😊 Feel free to come back anytime — we're always here to help."
+        )
+        return
+      }
 
-        // Offer lead capture after 3 questions
-        if (newCount >= 3 && leadStep === 'idle') {
-          setTimeout(() => {
-            setLeadStep('offered')
-            setMessages((prev) => [
-              ...prev,
-              botMsg(
-                'By the way, would you like someone from our team to call you back personally?',
-                [
-                  { id: 'lc-yes', label: '👍 Yes, please call me!', action: 'callback' },
-                  { id: 'lc-no', label: 'No thanks', action: 'faq', value: '__lead_no' },
-                ]
-              ),
-            ])
-          }, 1600)
-        }
-      } else {
-        const r = getNoMatchResponse()
-        respond(r.content, r.actions)
-        saveToAPI({ questionAsked: text, intent, messageCount: newCount })
+      // All questions → knowledge base API
+      fetchKnowledgeResponse(text)
+      saveToAPI({ questionAsked: text, messageCount: newCount })
+
+      // Offer callback after 3 questions
+      if (newCount >= 3 && leadStep === 'idle') {
+        setTimeout(() => {
+          setLeadStep('offered')
+          setMessages(prev => [
+            ...prev,
+            botMsg(
+              'By the way, would you like someone from our team to call you back personally?',
+              [
+                { id: 'lc-yes', label: '👍 Yes, please call me!', action: 'callback' },
+                { id: 'lc-no', label: 'No thanks', action: 'faq', value: '__lead_no' },
+                BOOK_ACTION,
+              ]
+            ),
+          ])
+        }, 3500)
       }
     },
-    [messageCount, leadStep, handleLeadFlow, respond, addMessage, saveToAPI]
+    [messageCount, leadStep, handleLeadFlow, respond, addMessage, saveToAPI, fetchKnowledgeResponse]
   )
 
   const handleAction = useCallback(
     (action: QuickAction) => {
+      // "Ask a Question" — show input and focus it
+      if (action.action === 'ask') {
+        setConversationStarted(true)
+        return
+      }
+
       // Lead capture shortcuts
       if (action.value === '__lead_no') {
         addMessage(userMsg('No thanks'))
         setLeadStep('done')
-        respond('No problem! Is there anything else I can help with?')
+        respond('No problem! Feel free to ask any questions or book online anytime.')
         return
       }
 
@@ -264,50 +284,18 @@ export default function ChatBot() {
         case 'callback':
           addMessage(userMsg('Yes, please call me!'))
           setLeadStep('asked_name')
+          setConversationStarted(true)
           respond("Great! What's your name?")
           break
 
-        case 'faq': {
-          if (!action.value) break
-          const faq = getFAQById(action.value)
-          if (faq) {
-            addMessage(userMsg(faq.question))
-            const newCount = messageCount + 1
-            setMessageCount(newCount)
-            respond(faq.answer, getActionsForFAQ(faq))
-            saveToAPI({ questionAsked: faq.question, faqMatched: faq.id, messageCount: newCount })
-
-            if (newCount >= 3 && leadStep === 'idle') {
-              setTimeout(() => {
-                setLeadStep('offered')
-                setMessages((prev) => [
-                  ...prev,
-                  botMsg(
-                    'Would you like someone from our team to call you back personally?',
-                    [
-                      { id: 'lc2-yes', label: '👍 Yes, call me!', action: 'callback' },
-                      { id: 'lc2-no', label: 'No thanks', action: 'faq', value: '__lead_no' },
-                    ]
-                  ),
-                ])
-              }, 1600)
-            }
-          }
+        case 'faq':
+          // No longer used for navigation — kept for backward compat
           break
-        }
 
         case 'category':
-          if (action.value === 'questions') {
-            addMessage(userMsg('Show me common questions'))
-            respond('Here are some common questions — tap one to get the answer:', getCommonFAQActions())
-          } else if (action.value) {
-            addMessage(userMsg(`Questions about ${action.value}`))
-            const catActions = getCategoryFAQActions(action.value)
-            respond(
-              catActions.length > 0 ? 'Here are questions on that topic:' : "I don't have specific info on that — try browsing our FAQ.",
-              catActions.length > 0 ? catActions : getInitialActions()
-            )
-          }
+          addMessage(userMsg(`Tell me about ${action.value ?? 'your services'}`))
+          setConversationStarted(true)
+          fetchKnowledgeResponse(`Tell me about ${action.value ?? 'your services'}`)
           break
 
         case 'call':
@@ -320,32 +308,27 @@ export default function ChatBot() {
           break
 
         case 'book':
-          // BookNowButton in QuickActions handles the modal directly.
-          // This branch handles programmatic book triggers (e.g. from category actions).
           setShowBookingPrompt(true)
           saveToAPI({ ledToBooking: true, status: 'converted', messageCount })
           break
       }
     },
-    [messageCount, leadStep, respond, addMessage, saveToAPI]
+    [messageCount, respond, addMessage, saveToAPI, fetchKnowledgeResponse]
   )
 
   return (
-    // Single fixed container — window sits above button, nothing overlaps navbar
     <div className="fixed bottom-6 right-6 z-[90] flex flex-col items-end gap-3">
-
-      {/* Booking prompt (floats above chat window when triggered) */}
       {showBookingPrompt && (
         <BookingPrompt
           onCallbackRequest={() => {
             setShowBookingPrompt(false)
             setLeadStep('asked_name')
+            setConversationStarted(true)
             addMessage(botMsg("Sure! What's your name?"))
           }}
         />
       )}
 
-      {/* Chat window — no longer self-positioned */}
       <ChatWindow
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
@@ -354,9 +337,9 @@ export default function ChatBot() {
         onSendMessage={handleSendMessage}
         onAction={handleAction}
         isOnline={online}
+        conversationStarted={conversationStarted}
       />
 
-      {/* Trigger button — always at bottom */}
       <ChatButton
         isOpen={isOpen}
         onClick={handleToggle}

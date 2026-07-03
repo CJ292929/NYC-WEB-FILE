@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { X } from 'lucide-react'
+import { X, MessageCircle } from 'lucide-react'
 import Image from 'next/image'
 import { ChatMessage as ChatMessageType, QuickAction } from '@/types/chat'
 import ChatMessage from './ChatMessage'
@@ -17,6 +17,7 @@ interface Props {
   onSendMessage: (message: string) => void
   onAction: (action: QuickAction) => void
   isOnline: boolean
+  conversationStarted: boolean
 }
 
 export default function ChatWindow({
@@ -27,10 +28,16 @@ export default function ChatWindow({
   onSendMessage,
   onAction,
   isOnline: _isOnline,
+  conversationStarted,
 }: Props) {
   const messagesEndRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLTextAreaElement>(null)
 
-  const isInitialState = messages.length <= 1 && messages.every((m) => m.type === 'bot')
+  const isInitialState =
+    !conversationStarted &&
+    messages.length <= 1 &&
+    messages.every(m => m.type === 'bot')
+
   const initialActions = isInitialState ? messages[0]?.actions : undefined
 
   useEffect(() => {
@@ -45,6 +52,13 @@ export default function ChatWindow({
     document.addEventListener('keydown', handleKey)
     return () => document.removeEventListener('keydown', handleKey)
   }, [isOpen, onClose])
+
+  // Focus input when switching from initial state to conversation
+  useEffect(() => {
+    if (!isInitialState && isOpen) {
+      setTimeout(() => inputRef.current?.focus(), 80)
+    }
+  }, [isInitialState, isOpen])
 
   return (
     <AnimatePresence>
@@ -107,12 +121,15 @@ export default function ChatWindow({
           {/* ── Messages ───────────────────────────────────────────────────── */}
           <div
             className="overflow-y-auto p-3"
-            style={{ minHeight: isInitialState ? '120px' : undefined, flex: isInitialState ? 'none' : '1 1 0' }}
+            style={{
+              minHeight: isInitialState ? '120px' : undefined,
+              flex: isInitialState ? 'none' : '1 1 0',
+            }}
             role="log"
             aria-live="polite"
             aria-label="Chat messages"
           >
-            {messages.map((msg) => (
+            {messages.map(msg => (
               <ChatMessage
                 key={msg.id}
                 message={isInitialState ? { ...msg, actions: undefined } : msg}
@@ -120,7 +137,7 @@ export default function ChatWindow({
               />
             ))}
 
-            {/* "Select an option" hint in initial state */}
+            {/* "Select an option" hint shown in initial state */}
             {isInitialState && !isTyping && (
               <motion.div
                 initial={{ opacity: 0, y: 8 }}
@@ -131,7 +148,7 @@ export default function ChatWindow({
                 <div className="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 border border-gray-200 bg-primary-50 flex items-center justify-center">
                   <Image
                     src="/images/logo.png"
-                    alt="NYC Home Rehab"
+                    alt=""
                     width={22}
                     height={22}
                     className="object-contain p-0.5"
@@ -155,7 +172,7 @@ export default function ChatWindow({
                 </div>
                 <div className="bg-white border border-gray-100 shadow-sm px-4 py-3 rounded-2xl rounded-tl-sm">
                   <div className="flex gap-1 items-center h-4">
-                    {[0, 1, 2].map((i) => (
+                    {[0, 1, 2].map(i => (
                       <motion.span
                         key={i}
                         className="w-2 h-2 bg-gray-400 rounded-full"
@@ -171,43 +188,51 @@ export default function ChatWindow({
             <div ref={messagesEndRef} />
           </div>
 
-          {/* ── Large CTA buttons (initial) OR text input (conversation) ───── */}
+          {/* ── Initial CTA buttons OR conversation input ──────────────────── */}
           {isInitialState && initialActions ? (
             <div className="flex-shrink-0 px-3 pb-3 pt-2.5 flex flex-col gap-2">
               {initialActions.map((action, i) => {
                 if (action.action === 'book') {
                   return (
-                    <div key={action.id} className="flex justify-center">
+                    <motion.div
+                      key={action.id}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: i * 0.07 }}
+                    >
                       <BookNowButton
                         size="md"
                         variant="primary"
                         text="Book Appointment"
                         className="w-full !justify-center !rounded-xl !py-3.5 !font-semibold !text-[15px]"
                       />
-                    </div>
+                    </motion.div>
                   )
                 }
-                if (action.action === 'call') {
+
+                if (action.action === 'ask') {
                   return (
-                    <motion.a
+                    <motion.button
                       key={action.id}
-                      href="tel:+13479970221"
                       initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: i * 0.06 }}
+                      transition={{ delay: i * 0.07 }}
+                      whileTap={{ scale: 0.98 }}
                       onClick={() => onAction(action)}
-                      className="w-full py-3.5 px-6 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-semibold text-sm text-center transition-all duration-200 shadow-sm hover:shadow-md"
+                      className="w-full py-3.5 px-6 rounded-xl border-2 border-primary-600 text-primary-700 font-semibold text-[15px] bg-white hover:bg-primary-50 transition-all duration-200 flex items-center justify-center gap-2"
                     >
-                      {action.label}
-                    </motion.a>
+                      <MessageCircle size={16} />
+                      Ask a Question
+                    </motion.button>
                   )
                 }
+
                 return (
                   <motion.button
                     key={action.id}
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.06 }}
+                    transition={{ delay: i * 0.07 }}
                     whileTap={{ scale: 0.98 }}
                     onClick={() => onAction(action)}
                     className="w-full py-3.5 px-6 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-semibold text-sm transition-all duration-200 shadow-sm hover:shadow-md"
@@ -223,7 +248,12 @@ export default function ChatWindow({
               </p>
             </div>
           ) : (
-            <ChatInput onSend={onSendMessage} disabled={isTyping} />
+            <ChatInput
+              ref={inputRef}
+              onSend={onSendMessage}
+              disabled={isTyping}
+              placeholder="Type your question about NYC Home Rehab..."
+            />
           )}
         </motion.div>
       )}
