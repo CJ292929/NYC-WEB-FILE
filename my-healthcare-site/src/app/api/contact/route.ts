@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
 import { isValidEmail, isValidPhone } from '@/lib/utils'
 import { ContactFormData } from '@/types'
+import { syncContactToSheets } from '@/lib/googleSheets'
 
 export async function POST(request: NextRequest) {
   try {
@@ -61,7 +62,13 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // TODO: Send confirmation email to the user and notification to the admin
+    // Fire-and-forget — does not block the response
+    syncContactToSheets({
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
+      phone: phone.trim(),
+      message: message.trim(),
+    })
 
     return NextResponse.json({
       success: true,
