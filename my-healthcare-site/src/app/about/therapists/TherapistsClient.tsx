@@ -3,89 +3,122 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import Image from 'next/image'
-import { Star, ArrowRight, Users, Award, MapPin } from 'lucide-react'
+import { Star, ArrowRight } from 'lucide-react'
 import BookNowButton from '@/components/BookNowButton'
+import BookingModal from '@/components/BookingModal'
 import TherapistModal from '@/components/therapists/TherapistModal'
 import { THERAPISTS, type Therapist } from '@/data/therapists'
 
+const STATS = [
+  { stat: '16+', label: 'Therapists' },
+  { stat: 'Licensed', label: '& Certified' },
+  { stat: 'Serving', label: '5 Boroughs' },
+]
+
+const fadeUp = (delay: number) => ({
+  initial: { opacity: 0, y: 22 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.6, delay },
+})
+
 export default function TherapistsClient() {
   const [selectedTherapist, setSelectedTherapist] = useState<Therapist | null>(null)
+  const [bookingOpen, setBookingOpen] = useState(false)
 
   const sorted = [...THERAPISTS].sort((a, b) => a.displayOrder - b.displayOrder)
 
   return (
     <div className="pt-20">
-      {/* Hero */}
-      <section className="relative min-h-[400px] md:min-h-[460px] lg:min-h-[520px] overflow-hidden">
-        {/* Background image */}
-        <Image
-          src="/images/therapist%20head%20section.png"
-          alt="NYC Home Rehab therapist team"
-          fill
-          priority
-          quality={90}
-          sizes="100vw"
-          className="object-cover object-center"
-        />
-        {/* Overlay — light top (faces show), dark bottom (text readable) */}
-        <div className="absolute inset-0 bg-gradient-to-b from-primary-900/40 via-primary-900/55 to-primary-900/92" />
-        {/* Fade into cards background */}
-        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-cream-light to-transparent" />
-        {/* Gold glows anchored near bottom where text lives */}
-        <div className="absolute bottom-1/4 right-0 w-96 h-96 bg-accent-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-1/4 left-0 w-80 h-80 bg-accent-500/10 rounded-full blur-3xl pointer-events-none" />
+      {/* ── Hero ─────────────────────────────────────────────────────── */}
+      <section className="relative text-white overflow-hidden flex items-center min-h-[380px] md:min-h-[460px] lg:min-h-[520px]">
+        {/* Background */}
+        <div className="absolute inset-0 pointer-events-none" aria-hidden>
+          <Image
+            src="/images/therapist%20head%20section.png"
+            alt="NYC Home Rehab therapist team"
+            fill
+            priority
+            quality={90}
+            sizes="100vw"
+            className="object-cover"
+            style={{ objectPosition: 'center 25%' }}
+          />
+          <div
+            className="absolute inset-0"
+            style={{ background: 'linear-gradient(rgba(10,25,45,.55),rgba(10,25,45,.55))' }}
+          />
+        </div>
 
-        {/* Content — anchored to bottom so faces stay visible */}
-        <div className="relative z-10 h-full flex items-end justify-center pb-14 md:pb-18 lg:pb-20">
-          <div className="max-w-4xl mx-auto px-4 text-center w-full">
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4"
-            >
-              Meet Our{' '}
-              <span className="text-accent-400">Expert Therapists</span>
-            </motion.h1>
+        {/* Content */}
+        <div className="relative z-10 w-full max-w-[900px] mx-auto px-4 text-center py-8">
+          {/* Heading */}
+          <motion.h1
+            {...fadeUp(0)}
+            className="font-extrabold text-white mb-5 text-[2.2rem] md:text-[3rem] lg:text-[clamp(3rem,5vw,4.5rem)]"
+            style={{ lineHeight: 1.08, fontWeight: 800, textShadow: '0 2px 12px rgba(0,0,0,.3)' }}
+          >
+            Meet Our
+            <br />
+            <span className="text-accent-400">Expert Therapists</span>
+          </motion.h1>
 
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              className="text-lg md:text-xl text-white/80 leading-relaxed max-w-2xl mx-auto mb-6"
-            >
-              Expert care from licensed, experienced professionals dedicated to your recovery.
-            </motion.p>
+          {/* Description */}
+          <motion.p
+            {...fadeUp(0.12)}
+            className="mx-auto leading-relaxed text-base md:text-lg lg:text-[22px]"
+            style={{ color: 'rgba(255,255,255,.92)', maxWidth: '760px' }}
+          >
+            Expert care from licensed, experienced professionals dedicated to your recovery across all 5 NYC boroughs.
+          </motion.p>
 
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="flex flex-wrap items-center justify-center gap-6 md:gap-10"
+          {/* Stats — glass cards */}
+          <motion.div
+            {...fadeUp(0.24)}
+            className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-[50px]"
+          >
+            {STATS.map(({ stat, label }, i) => (
+              <div
+                key={i}
+                className="flex flex-col items-center justify-center text-center"
+                style={{
+                  background: 'rgba(255,255,255,.12)',
+                  backdropFilter: 'blur(12px)',
+                  WebkitBackdropFilter: 'blur(12px)',
+                  border: '1px solid rgba(255,255,255,.18)',
+                  borderRadius: '20px',
+                  padding: '18px 28px',
+                  minWidth: '136px',
+                }}
+              >
+                <p className="text-2xl font-bold text-white leading-none">{stat}</p>
+                <p className="text-[11px] font-semibold text-white/70 uppercase tracking-wider mt-1.5">{label}</p>
+              </div>
+            ))}
+          </motion.div>
+
+          {/* CTA buttons */}
+          <motion.div
+            {...fadeUp(0.36)}
+            className="flex flex-wrap items-center justify-center gap-4 mt-10"
+          >
+            <a
+              href="#therapists"
+              className="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-lg font-bold bg-accent-500 text-primary-700 hover:bg-accent-400 transition-all duration-200 shadow-lg shadow-accent-500/30"
             >
-              {[
-                { icon: Users, stat: '16+', label: 'Therapists' },
-                { icon: Award, stat: 'Licensed', label: '& Certified' },
-                { icon: MapPin, stat: '5', label: 'Boroughs' },
-              ].map(({ icon: Icon, stat, label }, i) => (
-                <div key={i} className="flex items-center gap-3">
-                  {i > 0 && <div className="hidden md:block w-px h-10 bg-white/20 -ml-3 mr-0" />}
-                  <div className="w-11 h-11 rounded-full bg-accent-500/20 backdrop-blur-sm flex items-center justify-center border border-accent-400/30 flex-shrink-0">
-                    <Icon size={18} className="text-accent-400" />
-                  </div>
-                  <div className="text-left">
-                    <p className="text-xl font-bold text-white leading-none">{stat}</p>
-                    <p className="text-[11px] text-white/60 uppercase tracking-wider mt-0.5">{label}</p>
-                  </div>
-                </div>
-              ))}
-            </motion.div>
-          </div>
+              Meet Our Team
+            </a>
+            <button
+              onClick={() => setBookingOpen(true)}
+              className="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-lg font-bold border-2 border-white/80 text-white bg-transparent hover:bg-white hover:text-primary-700 transition-all duration-200"
+            >
+              Book Appointment
+            </button>
+          </motion.div>
         </div>
       </section>
 
       {/* Therapists grid */}
-      <section className="py-20 px-4 md:px-8 bg-cream-light">
+      <section id="therapists" className="py-20 px-4 md:px-8 bg-cream-light">
         <div className="max-w-7xl mx-auto">
           <div className="grid sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5 items-stretch">
             {sorted.map((therapist, i) => (
@@ -205,6 +238,9 @@ export default function TherapistsClient() {
         isOpen={!!selectedTherapist}
         onClose={() => setSelectedTherapist(null)}
       />
+
+      {/* Booking modal (hero CTA) */}
+      <BookingModal isOpen={bookingOpen} onClose={() => setBookingOpen(false)} />
     </div>
   )
 }
