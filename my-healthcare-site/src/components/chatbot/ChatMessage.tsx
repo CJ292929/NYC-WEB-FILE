@@ -46,7 +46,7 @@ export default function ChatMessage({ message, onAction }: Props) {
         <div
           className={`px-4 py-2.5 rounded-2xl text-sm leading-relaxed break-words ${
             isBot
-              ? 'bg-white text-primary-700 rounded-tl-sm shadow-sm border border-gray-100'
+              ? 'bg-gray-100 text-gray-800 rounded-tl-sm'
               : 'bg-primary-600 text-white rounded-tr-sm shadow-md'
           }`}
         >
