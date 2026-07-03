@@ -26,9 +26,10 @@ async function postToSheets(payload: object): Promise<boolean> {
   try {
     const response = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'text/plain' },
       body: JSON.stringify(payload),
       signal: controller.signal,
+      redirect: 'follow',
     })
     clearTimeout(timeoutId)
     const result = await response.json()
