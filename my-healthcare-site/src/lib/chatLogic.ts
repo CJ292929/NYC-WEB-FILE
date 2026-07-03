@@ -76,9 +76,6 @@ export function getGreeting(): string {
 export function getInitialActions(): QuickAction[] {
   return [
     { id: 'ia-book', label: '📅 Book Appointment', action: 'book' },
-    { id: 'ia-questions', label: '💬 Common Questions', action: 'category', value: 'questions' },
-    { id: 'ia-areas', label: '📍 Areas We Serve', action: 'faq', value: 'areas-served' },
-    { id: 'ia-insurance', label: '🏥 Insurance Info', action: 'faq', value: 'insurance-accepted' },
   ]
 }
 

@@ -54,30 +54,30 @@ export default function ChatWindow({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 16, scale: 0.95 }}
           transition={{ duration: 0.22, ease: 'easeOut' }}
-          className="w-[380px] max-w-[calc(100vw-2.5rem)] bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-gray-200 origin-bottom-right"
+          className="w-[340px] max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-gray-200 origin-bottom-right"
           style={{
-            height: isInitialState ? 'auto' : '580px',
-            maxHeight: 'calc(100vh - 9rem)',
+            height: isInitialState ? 'auto' : '520px',
+            maxHeight: 'calc(100vh - 8rem)',
           }}
           role="dialog"
           aria-label="NYC Home Rehab chat assistant"
           aria-modal="true"
         >
           {/* ── Header ─────────────────────────────────────────────────────── */}
-          <div className="flex-shrink-0 bg-white border-b border-gray-100 px-4 py-3">
+          <div className="flex-shrink-0 bg-white border-b border-gray-100 px-3.5 py-2.5">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5">
                 <div className="relative flex-shrink-0">
-                  <div className="w-10 h-10 rounded-full overflow-hidden border border-gray-200 bg-primary-50 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-full overflow-hidden border border-gray-200 bg-primary-50 flex items-center justify-center">
                     <Image
                       src="/images/logo.png"
                       alt="NYC Home Rehab"
-                      width={34}
-                      height={34}
-                      className="object-contain p-1"
+                      width={28}
+                      height={28}
+                      className="object-contain p-0.5"
                     />
                   </div>
-                  <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-white bg-green-400" />
+                  <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-white bg-green-400" />
                 </div>
                 <div>
                   <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest leading-none mb-0.5">
@@ -100,13 +100,13 @@ export default function ChatWindow({
           </div>
 
           {/* ── Language strip ─────────────────────────────────────────────── */}
-          <div className="flex-shrink-0 bg-gray-50 border-b border-gray-100 py-2 px-4 text-center">
+          <div className="flex-shrink-0 bg-gray-50 border-b border-gray-100 py-1.5 px-3.5 text-center">
             <p className="text-[12px] text-gray-500">Chat with us in any language</p>
           </div>
 
           {/* ── Messages ───────────────────────────────────────────────────── */}
           <div
-            className="overflow-y-auto p-4"
+            className="overflow-y-auto p-3"
             style={{ minHeight: isInitialState ? '120px' : undefined, flex: isInitialState ? 'none' : '1 1 0' }}
             role="log"
             aria-live="polite"
@@ -173,16 +173,16 @@ export default function ChatWindow({
 
           {/* ── Large CTA buttons (initial) OR text input (conversation) ───── */}
           {isInitialState && initialActions ? (
-            <div className="flex-shrink-0 px-4 pb-4 pt-3 flex flex-col gap-2.5">
+            <div className="flex-shrink-0 px-3 pb-3 pt-2.5 flex flex-col gap-2">
               {initialActions.map((action, i) => {
                 if (action.action === 'book') {
                   return (
-                    <div key={action.id}>
+                    <div key={action.id} className="flex justify-center">
                       <BookNowButton
                         size="md"
                         variant="primary"
-                        text={action.label.replace(/^📅\s*/, 'Book Appointment')}
-                        className="w-full !justify-center !rounded-xl !py-3.5 !font-semibold !text-sm"
+                        text="Book Appointment"
+                        className="w-full !justify-center !rounded-xl !py-3.5 !font-semibold !text-[15px]"
                       />
                     </div>
                   )

@@ -41,8 +41,8 @@ export default function ChatButton({ isOpen, onClick, hasNotification = false }:
         onMouseLeave={() => setShowTooltip(false)}
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.95 }}
-        className="relative bg-primary-600 hover:bg-primary-700 text-white rounded-full shadow-xl flex items-center justify-center transition-colors focus:outline-none focus:ring-4 focus:ring-primary-400/50"
-        style={{ width: '52px', height: '52px' }}
+        className="relative bg-primary-600 hover:bg-primary-700 text-white rounded-2xl shadow-lg shadow-primary-600/40 flex items-center justify-center transition-colors focus:outline-none focus:ring-4 focus:ring-primary-400/50"
+        style={{ width: '56px', height: '56px' }}
         aria-label={isOpen ? 'Close chat' : 'Open chat assistant'}
         aria-expanded={isOpen}
       >

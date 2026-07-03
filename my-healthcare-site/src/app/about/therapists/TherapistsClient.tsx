@@ -30,7 +30,7 @@ export default function TherapistsClient() {
   return (
     <div className="pt-20">
       {/* ── Hero ─────────────────────────────────────────────────────── */}
-      <section className="relative text-white overflow-hidden flex items-center min-h-[380px] md:min-h-[460px] lg:min-h-[520px]">
+      <section className="relative text-white overflow-hidden flex items-end min-h-[640px] sm:min-h-[540px] md:min-h-[560px] lg:min-h-[600px]">
         {/* Background */}
         <div className="absolute inset-0 pointer-events-none" aria-hidden>
           <Image
@@ -45,16 +45,16 @@ export default function TherapistsClient() {
           />
           <div
             className="absolute inset-0"
-            style={{ background: 'linear-gradient(rgba(10,25,45,.55),rgba(10,25,45,.55))' }}
+            style={{ background: 'linear-gradient(to bottom, rgba(10,25,45,.18) 0%, rgba(10,25,45,.32) 35%, rgba(10,25,45,.65) 65%, rgba(10,25,45,.80) 100%)' }}
           />
         </div>
 
         {/* Content */}
-        <div className="relative z-10 w-full max-w-[900px] mx-auto px-4 text-center py-8">
+        <div className="relative z-10 w-full max-w-[900px] mx-auto px-4 text-center pb-10 md:pb-14 pt-6">
           {/* Heading */}
           <motion.h1
             {...fadeUp(0)}
-            className="font-extrabold text-white mb-5 text-[2.2rem] md:text-[3rem] lg:text-[clamp(3rem,5vw,4.5rem)]"
+            className="font-extrabold text-white mb-6 text-[2.2rem] md:text-[3rem] lg:text-[clamp(3rem,5vw,4.5rem)]"
             style={{ lineHeight: 1.08, fontWeight: 800, textShadow: '0 2px 12px rgba(0,0,0,.3)' }}
           >
             Meet Our
@@ -65,7 +65,7 @@ export default function TherapistsClient() {
           {/* Description */}
           <motion.p
             {...fadeUp(0.12)}
-            className="mx-auto leading-relaxed text-base md:text-lg lg:text-[22px]"
+            className="mx-auto leading-relaxed text-base md:text-lg lg:text-[22px] mb-10"
             style={{ color: 'rgba(255,255,255,.92)', maxWidth: '760px' }}
           >
             Expert care from licensed, experienced professionals dedicated to your recovery across all 5 NYC boroughs.
@@ -74,7 +74,7 @@ export default function TherapistsClient() {
           {/* Stats — glass cards */}
           <motion.div
             {...fadeUp(0.24)}
-            className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-[50px]"
+            className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-10"
           >
             {STATS.map(({ stat, label }, i) => (
               <div
@@ -99,7 +99,7 @@ export default function TherapistsClient() {
           {/* CTA buttons */}
           <motion.div
             {...fadeUp(0.36)}
-            className="flex flex-wrap items-center justify-center gap-4 mt-10"
+            className="flex flex-wrap items-center justify-center gap-4"
           >
             <a
               href="#therapists"
