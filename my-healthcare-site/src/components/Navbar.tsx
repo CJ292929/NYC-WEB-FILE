@@ -253,7 +253,7 @@ export default function Navbar() {
             </nav>
 
             {/* Right side — flex-shrink-0 keeps it from collapsing */}
-            <div className="hidden lg:flex items-center gap-2 flex-shrink-0">
+            <div className="hidden lg:flex items-center gap-6 flex-shrink-0">
               <a
                 href="tel:+13479970221"
                 className="flex items-center gap-1.5 text-sm font-semibold text-primary-600 hover:text-accent-500 transition-colors duration-300 whitespace-nowrap"
