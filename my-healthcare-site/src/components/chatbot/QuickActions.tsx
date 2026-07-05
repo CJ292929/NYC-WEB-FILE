@@ -52,6 +52,15 @@ export default function QuickActions({ actions, onAction }: Props) {
           )
         }
 
+        // Label/separator — renders as text, not a clickable button
+        if (action.action === 'label') {
+          return (
+            <p key={action.id} className="text-xs font-semibold text-gray-500 mt-2 mb-0.5 px-1">
+              {action.label}
+            </p>
+          )
+        }
+
         // All other actions
         return (
           <motion.button

@@ -39,6 +39,15 @@ const FAQ_ACTIONS: QuickAction[] = [
   { id: 'faq-human',       label: 'Can I speak with someone?',               action: 'human' },
 ]
 
+const SEPARATOR_ACTION: QuickAction = {
+  id: 'sep-questions',
+  label: 'Or choose another question:',
+  action: 'label',
+}
+
+// Actions appended after every FAQ answer: [Book] → separator label → [12 FAQ buttons]
+const POST_ANSWER_ACTIONS: QuickAction[] = [BOOK_ACTION, SEPARATOR_ACTION, ...FAQ_ACTIONS]
+
 function uid() {
   return Math.random().toString(36).slice(2, 11)
 }
@@ -75,15 +84,19 @@ export default function ChatBot() {
     setMessages(prev => [...prev, msg])
   }, [])
 
-  // Every bot response always ends with a booking button
+  // Adds a bot message. Clears actions from all previous bot messages so only
+  // the newest message shows buttons. appendBook=false for the initial FAQ list.
   const respond = useCallback(
-    (content: string, extraActions?: QuickAction[], delay = 900) => {
+    (content: string, extraActions?: QuickAction[], delay = 900, appendBook = true) => {
       setIsTyping(true)
       setTimeout(() => {
         setIsTyping(false)
         const otherActions = (extraActions ?? []).filter(a => a.action !== 'book')
-        const actions = [...otherActions, BOOK_ACTION]
-        setMessages(prev => [...prev, botMsg(content, actions)])
+        const actions = appendBook ? [BOOK_ACTION, ...otherActions] : otherActions
+        setMessages(prev => {
+          const cleared = prev.map(m => m.type === 'bot' ? { ...m, actions: [] } : m)
+          return [...cleared, botMsg(content, actions)]
+        })
       }, delay)
     },
     []
@@ -216,18 +229,16 @@ export default function ChatBot() {
         const data = await res.json()
         setIsTyping(false)
 
-        const otherActions = ((data.actions ?? []) as QuickAction[]).filter(
-          a => a.action !== 'book'
-        )
-        setMessages(prev => [
-          ...prev,
-          botMsg(data.content, [...otherActions, BOOK_ACTION]),
-        ])
+        // Clear previous bot-message actions; new message gets Book + separator + FAQ list
+        setMessages(prev => {
+          const cleared = prev.map(m => m.type === 'bot' ? { ...m, actions: [] } : m)
+          return [...cleared, botMsg(data.content, POST_ANSWER_ACTIONS)]
+        })
       } catch {
         setIsTyping(false)
         respond(
           "I'm having trouble connecting right now. Please call us at 347-997-0221 or try again in a moment.",
-          [{ id: 'err-call', label: '📞 Call 347-997-0221', action: 'call' }]
+          [SEPARATOR_ACTION, ...FAQ_ACTIONS]
         )
       }
     },
@@ -265,7 +276,7 @@ export default function ChatBot() {
 
       // Human assistance request — skip knowledge base
       if (/\b(human|representative|agent|real person|customer service|call|phone|someone|therapist)\b/i.test(text)) {
-        respond(HUMAN_RESPONSE, [HUMAN_CALL_ACTION])
+        respond(HUMAN_RESPONSE, [SEPARATOR_ACTION, ...FAQ_ACTIONS])
         return
       }
 
@@ -296,12 +307,14 @@ export default function ChatBot() {
 
   const handleAction = useCallback(
     (action: QuickAction) => {
-      // "Ask a Question" — show FAQ buttons and reveal text input
+      // "Ask a Question" — show the 12 FAQ buttons (no Book Action in this message)
       if (action.action === 'ask') {
         setConversationStarted(true)
         respond(
-          'Here are some common questions. Select one or type your own below:',
-          FAQ_ACTIONS
+          'Here are some common questions. Select one or type your own:',
+          FAQ_ACTIONS,
+          400,
+          false
         )
         return
       }
@@ -329,7 +342,7 @@ export default function ChatBot() {
         case 'human':
           addMessage(userMsg('Can I speak with someone?'))
           setConversationStarted(true)
-          respond(HUMAN_RESPONSE, [HUMAN_CALL_ACTION])
+          respond(HUMAN_RESPONSE, [SEPARATOR_ACTION, ...FAQ_ACTIONS])
           break
 
         case 'category': {

@@ -15,7 +15,7 @@ export interface FAQ {
   suggestedActions?: SuggestedAction[]
 }
 
-export type QuickActionType = 'book' | 'call' | 'faq' | 'category' | 'contact' | 'callback' | 'ask' | 'human'
+export type QuickActionType = 'book' | 'call' | 'faq' | 'category' | 'contact' | 'callback' | 'ask' | 'human' | 'label'
 
 export interface QuickAction {
   id: string
