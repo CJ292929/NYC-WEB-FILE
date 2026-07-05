@@ -272,6 +272,59 @@ function ReviewCard({ review }: { review: ParsedReview }) {
   )
 }
 
+// ─── ReviewProviderSelect ─────────────────────────────────────────────────────
+// Used inside the Leave a Review modal. Radix Portal escapes overflow-hidden;
+// side="bottom" + avoidCollisions={false} guarantees the list opens downward.
+
+function ReviewProviderSelect({
+  value,
+  options,
+  onChange,
+}: {
+  value: string
+  options: string[]
+  onChange: (v: string) => void
+}) {
+  return (
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger asChild>
+        <button
+          type="button"
+          aria-label="Select provider"
+          className={`${INPUT_CLS} flex items-center justify-between cursor-pointer`}
+        >
+          <span className="truncate flex-1 text-left text-gray-700">{value}</span>
+          <ChevronDown size={14} className="ml-3 flex-shrink-0 text-gray-400" aria-hidden />
+        </button>
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content
+          side="bottom"
+          align="start"
+          sideOffset={6}
+          avoidCollisions={false}
+          style={{ width: 'var(--radix-dropdown-menu-trigger-width)' }}
+          className="z-[60] bg-white border border-gray-200 rounded-xl shadow-xl overflow-y-auto max-h-[260px] py-1 outline-none"
+        >
+          {options.map((p) => (
+            <DropdownMenu.Item
+              key={p}
+              onSelect={() => onChange(p)}
+              className={`px-4 py-2.5 text-sm cursor-pointer outline-none select-none transition-colors hover:bg-primary-50 hover:text-primary-700 focus:bg-primary-50 focus:text-primary-700 ${
+                value === p
+                  ? 'text-primary-700 font-semibold bg-primary-50/60'
+                  : 'text-gray-700'
+              }`}
+            >
+              {p}
+            </DropdownMenu.Item>
+          ))}
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
+  )
+}
+
 // ─── LeaveReviewModal ─────────────────────────────────────────────────────────
 
 function LeaveReviewModal({
@@ -403,17 +456,11 @@ function LeaveReviewModal({
                   <label className="block text-sm font-semibold text-gray-700 mb-1.5">
                     Provider
                   </label>
-                  <select
+                  <ReviewProviderSelect
                     value={provider}
-                    onChange={(e) => setProvider(e.target.value)}
-                    className={`${INPUT_CLS} appearance-none cursor-pointer`}
-                  >
-                    {LEAVE_REVIEW_PROVIDERS.map((p) => (
-                      <option key={p} value={p}>
-                        {p}
-                      </option>
-                    ))}
-                  </select>
+                    options={LEAVE_REVIEW_PROVIDERS}
+                    onChange={setProvider}
+                  />
                 </div>
               </div>
 

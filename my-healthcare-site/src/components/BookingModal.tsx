@@ -17,7 +17,7 @@ import toast from 'react-hot-toast'
 import type { BookingFormData } from '@/types/booking'
 import { InsuranceCombobox } from '@/components/InsuranceCombobox'
 
-// ─── Zod schema — identical to BookingForm.tsx ────────────────────────────────
+// ─── Zod schema — mirrors BookingForm.tsx ────────────────────────────────────
 
 const schema = z.object({
   fullName:          z.string().min(2, 'Full name must be at least 2 characters').max(100),
@@ -28,13 +28,22 @@ const schema = z.object({
   insuranceProvider: z.string().min(1, 'Please select your insurance provider'),
   insuranceMemberId: z.string().min(3, 'Member ID must be at least 3 characters').max(50),
   reasonForPT:       z.string().min(10, 'Please provide at least 10 characters').max(1000),
+  otherInsurance:    z.string().optional(),
+}).superRefine((data, ctx) => {
+  if (data.insuranceProvider === 'Others (Please Specify)' && !data.otherInsurance?.trim()) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'Please specify your insurance provider.',
+      path: ['otherInsurance'],
+    })
+  }
 })
 
 // ─── Step configuration ───────────────────────────────────────────────────────
 
 const STEP_FIELDS: Record<number, (keyof BookingFormData)[]> = {
   1: ['fullName', 'dateOfBirth'],
-  2: ['insuranceProvider', 'insuranceMemberId'],
+  2: ['insuranceProvider', 'insuranceMemberId', 'otherInsurance'],
   3: ['reasonForPT'],
 }
 
@@ -56,10 +65,19 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
 
   const today = new Date().toISOString().split('T')[0]
 
-  const { register, handleSubmit, trigger, control, formState: { errors } } = useForm<BookingFormData>({
+  const { register, handleSubmit, trigger, control, watch, setValue, formState: { errors } } = useForm<BookingFormData>({
     resolver: zodResolver(schema),
     mode: 'onTouched',
   })
+
+  const watchedInsurance = watch('insuranceProvider')
+  const showOtherInsurance = watchedInsurance === 'Others (Please Specify)'
+
+  useEffect(() => {
+    if (!showOtherInsurance) {
+      setValue('otherInsurance', '', { shouldValidate: false })
+    }
+  }, [showOtherInsurance, setValue])
 
   // Escape key + scroll lock
   useEffect(() => {
@@ -386,6 +404,20 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
                               )}
                             />
                           </FormField>
+
+                          {showOtherInsurance && (
+                            <FormField label="Other Insurance Provider" id="otherInsurance" error={errors.otherInsurance?.message} icon={Shield}>
+                              <input
+                                id="otherInsurance"
+                                type="text"
+                                placeholder="Please type the name of your insurance provider"
+                                {...register('otherInsurance')}
+                                className={styledInput(!!errors.otherInsurance)}
+                                aria-required="true"
+                                aria-invalid={!!errors.otherInsurance}
+                              />
+                            </FormField>
+                          )}
 
                           <FormField label="Insurance Member ID" id="insuranceMemberId" error={errors.insuranceMemberId?.message} icon={CreditCard}>
                             <input

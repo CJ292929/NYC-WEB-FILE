@@ -60,6 +60,7 @@ export async function syncToGoogleSheets(record: BookingRecord): Promise<boolean
     insuranceProvider: record.insuranceProvider,
     insuranceMemberId: record.insuranceMemberId,
     reasonForPT: record.reasonForPT,
+    ...(record.otherInsurance ? { otherInsurance: record.otherInsurance } : {}),
   })
 }
 

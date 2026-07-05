@@ -262,14 +262,6 @@ export default function Navbar() {
                 <Phone size={14} className="text-accent-500" aria-hidden />
                 347-997-0221
               </a>
-              <a
-                href="https://www.zocdoc.com/booking-link/practice/nyc-home-rehab-physical-therapy-140036"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center whitespace-nowrap px-3 py-1.5 text-sm font-medium rounded-lg border-2 border-primary-600 text-primary-600 hover:bg-primary-600 hover:text-white transition-all duration-300"
-              >
-                Book with Zocdoc
-              </a>
               <BookNowButton size="sm" variant="primary" />
             </div>
 
@@ -415,14 +407,6 @@ export default function Navbar() {
                 >
                   <Phone size={16} />
                   347-997-0221
-                </a>
-                <a
-                  href="https://www.zocdoc.com/booking-link/practice/nyc-home-rehab-physical-therapy-140036"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center w-full px-6 py-3 text-base font-medium rounded-lg border-2 border-primary-600 text-primary-600 hover:bg-primary-600 hover:text-white transition-all duration-300"
-                >
-                  Book with Zocdoc
                 </a>
                 <BookNowButton size="md" variant="primary" className="w-full justify-center" />
               </div>

@@ -21,6 +21,7 @@ const bookingSchema = z.object({
     .min(10, 'Please provide at least 10 characters describing your reason')
     .max(1000),
   pageSource: z.string().optional(),
+  otherInsurance: z.string().optional(),
 })
 
 export async function POST(request: NextRequest) {
@@ -41,7 +42,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const { fullName, dateOfBirth, insuranceProvider, insuranceMemberId, reasonForPT, pageSource } =
+    const { fullName, dateOfBirth, insuranceProvider, insuranceMemberId, reasonForPT, pageSource, otherInsurance } =
       result.data
 
     // STEP 3: Insert to Supabase bookings (primary — must succeed)
@@ -73,9 +74,19 @@ export async function POST(request: NextRequest) {
       insuranceProvider,
       insuranceMemberId,
       reasonForPT,
+      otherInsurance,
       status: record.status,
       created_at: record.created_at,
       updated_at: record.updated_at,
+    }
+
+    // Non-breaking: store otherInsurance if provided (column must exist; silently skips if not)
+    if (otherInsurance) {
+      supabaseAdmin
+        .from('bookings')
+        .update({ other_insurance: otherInsurance })
+        .eq('id', record.id)
+        .then(() => {})
     }
 
     const nameParts = fullName.trim().split(' ')

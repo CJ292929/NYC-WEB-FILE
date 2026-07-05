@@ -3,7 +3,7 @@
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { BookingFormData } from '@/types/booking'
@@ -18,6 +18,15 @@ const schema = z.object({
   insuranceProvider: z.string().min(1, 'Please select your insurance provider'),
   insuranceMemberId: z.string().min(3, 'Member ID must be at least 3 characters').max(50),
   reasonForPT: z.string().min(10, 'Please provide at least 10 characters').max(1000),
+  otherInsurance: z.string().optional(),
+}).superRefine((data, ctx) => {
+  if (data.insuranceProvider === 'Others (Please Specify)' && !data.otherInsurance?.trim()) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'Please specify your insurance provider.',
+      path: ['otherInsurance'],
+    })
+  }
 })
 
 interface BookingFormProps {
@@ -33,10 +42,21 @@ export default function BookingForm({ onSuccess }: BookingFormProps) {
     handleSubmit,
     reset,
     control,
+    watch,
+    setValue,
     formState: { errors },
   } = useForm<BookingFormData>({
     resolver: zodResolver(schema),
   })
+
+  const watchedInsurance = watch('insuranceProvider')
+  const showOtherInsurance = watchedInsurance === 'Others (Please Specify)'
+
+  useEffect(() => {
+    if (!showOtherInsurance) {
+      setValue('otherInsurance', '', { shouldValidate: false })
+    }
+  }, [showOtherInsurance, setValue])
 
   const onSubmit = async (data: BookingFormData) => {
     setIsSubmitting(true)
@@ -130,6 +150,28 @@ export default function BookingForm({ onSuccess }: BookingFormProps) {
           <p className="text-red-500 text-sm mt-1" role="alert">{errors.insuranceProvider.message}</p>
         )}
       </div>
+
+      {/* Other Insurance — shown only when "Others (Please Specify)" is selected */}
+      {showOtherInsurance && (
+        <div>
+          <label htmlFor="otherInsurance" className="block text-sm font-medium text-gray-700 mb-1.5">
+            Other Insurance Provider <span className="text-red-500" aria-hidden>*</span>
+          </label>
+          <input
+            id="otherInsurance"
+            type="text"
+            placeholder="Please type the name of your insurance provider"
+            disabled={isSubmitting}
+            className={inputClass}
+            aria-required="true"
+            aria-invalid={!!errors.otherInsurance}
+            {...register('otherInsurance')}
+          />
+          {errors.otherInsurance && (
+            <p className="text-red-500 text-sm mt-1" role="alert">{errors.otherInsurance.message}</p>
+          )}
+        </div>
+      )}
 
       {/* Insurance Member ID */}
       <div>
