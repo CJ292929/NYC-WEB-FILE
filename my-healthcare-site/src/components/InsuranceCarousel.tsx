@@ -23,7 +23,7 @@ const PROVIDERS = [
   { name: 'American Transit',    logo: '/insurance/american transit.png' },
   { name: 'NY PIP',              logo: '/insurance/ny pip.png' },
   { name: 'NYCE PPO Plan',       logo: '/insurance/nyce ppo plan.png' },
-  { name: 'Progressive No-Fault',logo: '/insurance/progressive no fault.png' },
+  { name: 'NO FAULT NY PIP',     logo: '/insurance/No Fault NY PIP.jpeg' },
 ]
 
 const TICKER_ITEMS = [...PROVIDERS, ...PROVIDERS]

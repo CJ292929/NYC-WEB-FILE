@@ -25,5 +25,5 @@ export const INSURANCE_PROVIDERS: InsuranceProvider[] = [
   { id: 'american-transit',    name: 'American Transit',      logo: '/insurance/american%20transit.png' },
   { id: 'ny-pip',              name: 'NY PIP',                logo: '/insurance/ny%20pip.png' },
   { id: 'nyce-ppo',            name: 'NYCE PPO Plan',         logo: '/insurance/nyce%20ppo%20plan.png' },
-  { id: 'progressive',         name: 'Progressive No-Fault',  logo: '/insurance/progressive%20no%20fault.png' },
+  { id: 'no-fault-ny-pip',      name: 'NO FAULT NY PIP',       logo: '/insurance/No%20Fault%20NY%20PIP.jpeg' },
 ]

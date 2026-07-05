@@ -24,7 +24,7 @@ export const INSURANCE_PROVIDERS = [
   'Medicare Advantage',
   'Aetna International',
   'NY Empire BCBS',
-  'Progressive No-Fault',
+  'NO FAULT NY PIP',
   'Oxford Health Insurance',
   'NYCE PPO Plan',
   'Meritain Health',
