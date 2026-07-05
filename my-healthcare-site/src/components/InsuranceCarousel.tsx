@@ -21,9 +21,8 @@ const PROVIDERS = [
   { name: 'Kaiser Permanente',   logo: '/insurance/kaiser permanente.png' },
   { name: 'Meritain Health',     logo: '/insurance/meritain health.png' },
   { name: 'American Transit',    logo: '/insurance/american transit.png' },
-  { name: 'NY PIP',              logo: '/insurance/ny pip.png' },
   { name: 'NYCE PPO Plan',       logo: '/insurance/nyce ppo plan.png' },
-  { name: 'NO FAULT NY PIP',     logo: '/insurance/No Fault NY PIP.jpeg' },
+  { name: 'NO FAULT NY PIP',     logo: '/insurance/No%20Fault%20NY%20PIP.jpeg' },
 ]
 
 const TICKER_ITEMS = [...PROVIDERS, ...PROVIDERS]

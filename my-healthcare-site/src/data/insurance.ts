@@ -23,7 +23,6 @@ export const INSURANCE_PROVIDERS: InsuranceProvider[] = [
   { id: 'kaiser-permanente',   name: 'Kaiser Permanente',     logo: '/insurance/kaiser%20permanente.png' },
   { id: 'meritain-health',     name: 'Meritain Health',       logo: '/insurance/meritain%20health.png' },
   { id: 'american-transit',    name: 'American Transit',      logo: '/insurance/american%20transit.png' },
-  { id: 'ny-pip',              name: 'NY PIP',                logo: '/insurance/ny%20pip.png' },
   { id: 'nyce-ppo',            name: 'NYCE PPO Plan',         logo: '/insurance/nyce%20ppo%20plan.png' },
   { id: 'no-fault-ny-pip',      name: 'NO FAULT NY PIP',       logo: '/insurance/No%20Fault%20NY%20PIP.jpeg' },
 ]

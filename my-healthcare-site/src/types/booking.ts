@@ -32,7 +32,6 @@ export const INSURANCE_PROVIDERS = [
   'Kaiser Permanente',
   'Humana',
   'Global Excel',
-  'NY PIP',
   'Empire NYSHIP',
   'EmblemHealth GHI Health',
   'EmblemHealth Senior',
