@@ -102,10 +102,11 @@ export async function POST(request: NextRequest) {
       syncAppointmentToSheets({
         firstName,
         lastName,
-        insurance:  insuranceProvider,
-        message:    reasonForPT,
-        pageSource: source,
-        status:     'New Lead',
+        insurance:      insuranceProvider,
+        otherInsurance: otherInsurance || undefined,
+        message:        reasonForPT,
+        pageSource:     source,
+        status:         'New Lead',
       }),
       supabaseAdmin
         .from('appointments')

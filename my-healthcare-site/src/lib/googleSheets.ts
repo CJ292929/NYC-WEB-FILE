@@ -71,6 +71,7 @@ interface AppointmentRecord {
   email?: string
   service?: string
   insurance?: string
+  otherInsurance?: string
   preferredDate?: string
   preferredTime?: string
   borough?: string
@@ -94,5 +95,6 @@ export async function syncAppointmentToSheets(record: AppointmentRecord): Promis
     message:       record.message       || '',
     pageSource:    record.pageSource    || '',
     status:        record.status        || 'New Lead',
+    ...(record.otherInsurance ? { otherInsurance: record.otherInsurance } : {}),
   })
 }
