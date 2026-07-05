@@ -15,6 +15,30 @@ const BOOK_ACTION: QuickAction = {
   action: 'book',
 }
 
+const HUMAN_RESPONSE =
+  "One of our team members will be happy to assist you.\n\n📞 Call us: 347-997-0221\n\nOur office will help you schedule an appointment, verify your insurance, and answer any additional questions."
+
+const HUMAN_CALL_ACTION: QuickAction = {
+  id: 'human-call',
+  label: '📞 Call 347-997-0221',
+  action: 'call',
+}
+
+const FAQ_ACTIONS: QuickAction[] = [
+  { id: 'faq-services',    label: 'What services do you offer?',             action: 'category', value: 'What services do you offer?' },
+  { id: 'faq-insurance',   label: 'What insurance do you accept?',           action: 'category', value: 'What insurance do you accept?' },
+  { id: 'faq-home',        label: 'Do you provide home visits?',             action: 'category', value: 'Do you provide home visits?' },
+  { id: 'faq-boroughs',    label: 'Which NYC boroughs do you serve?',        action: 'category', value: 'Which NYC boroughs do you serve?' },
+  { id: 'faq-how-book',    label: 'How do I book an appointment?',           action: 'category', value: 'How do I book an appointment?' },
+  { id: 'faq-conditions',  label: 'What conditions do you treat?',           action: 'category', value: 'What conditions do you treat?' },
+  { id: 'faq-medicare',    label: 'Do you accept Medicare?',                 action: 'category', value: 'Do you accept Medicare?' },
+  { id: 'faq-medicaid',    label: 'Do you accept Medicaid?',                 action: 'category', value: 'Do you accept Medicaid?' },
+  { id: 'faq-cost',        label: 'How much does therapy cost?',             action: 'category', value: 'How much does therapy cost?' },
+  { id: 'faq-first-visit', label: 'What should I expect on my first visit?', action: 'category', value: 'What should I expect on my first visit?' },
+  { id: 'faq-start',       label: 'How soon can I start therapy?',           action: 'category', value: 'How soon can I start therapy?' },
+  { id: 'faq-human',       label: 'Can I speak with someone?',               action: 'human' },
+]
+
 function uid() {
   return Math.random().toString(36).slice(2, 11)
 }
@@ -239,7 +263,13 @@ export default function ChatBot() {
         return
       }
 
-      // All questions → knowledge base API
+      // Human assistance request — skip knowledge base
+      if (/\b(human|representative|agent|real person|customer service|call|phone|someone|therapist)\b/i.test(text)) {
+        respond(HUMAN_RESPONSE, [HUMAN_CALL_ACTION])
+        return
+      }
+
+      // All other questions → knowledge base API
       fetchKnowledgeResponse(text)
       saveToAPI({ questionAsked: text, messageCount: newCount })
 
@@ -266,9 +296,13 @@ export default function ChatBot() {
 
   const handleAction = useCallback(
     (action: QuickAction) => {
-      // "Ask a Question" — show input and focus it
+      // "Ask a Question" — show FAQ buttons and reveal text input
       if (action.action === 'ask') {
         setConversationStarted(true)
+        respond(
+          'Here are some common questions. Select one or type your own below:',
+          FAQ_ACTIONS
+        )
         return
       }
 
@@ -292,11 +326,19 @@ export default function ChatBot() {
           // No longer used for navigation — kept for backward compat
           break
 
-        case 'category':
-          addMessage(userMsg(`Tell me about ${action.value ?? 'your services'}`))
+        case 'human':
+          addMessage(userMsg('Can I speak with someone?'))
           setConversationStarted(true)
-          fetchKnowledgeResponse(`Tell me about ${action.value ?? 'your services'}`)
+          respond(HUMAN_RESPONSE, [HUMAN_CALL_ACTION])
           break
+
+        case 'category': {
+          const query = action.value ?? 'your services'
+          addMessage(userMsg(query))
+          setConversationStarted(true)
+          fetchKnowledgeResponse(query)
+          break
+        }
 
         case 'call':
           window.location.href = 'tel:+13479970221'

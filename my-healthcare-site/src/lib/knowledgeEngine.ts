@@ -320,7 +320,7 @@ export function searchKnowledge(
   if (scored.length === 0 || scored[0].s < 2) {
     return {
       content:
-        "I'm sorry, I couldn't find that information in our clinic resources. Please contact NYC Home Rehab directly at 347-997-0221 or email info@nychomerehab.com, or book an appointment for further assistance.",
+        "I couldn't find information about that. Please call our office at 347-997-0221 and one of our team members will be happy to assist you.",
       confidence: 0,
     }
   }
