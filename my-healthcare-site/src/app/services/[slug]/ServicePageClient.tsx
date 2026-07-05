@@ -56,7 +56,7 @@ export default function ServicePageClient({ service }: { service: Service }) {
   const catColor = CATEGORY_COLOR[service.category]
 
   return (
-    <div className="pt-20">
+    <div className="pt-16">
       {/* Hero — full-width background image */}
       <section className="relative w-full min-h-[400px] md:min-h-[460px] lg:min-h-[520px] overflow-hidden flex items-center py-12">
         {/* Background image */}

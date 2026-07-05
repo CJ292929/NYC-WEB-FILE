@@ -87,7 +87,7 @@ function FAQItem({ q, a }: { q: string; a: string }) {
 
 export default function InHomeClient() {
   return (
-    <div className="pt-20">
+    <div className="pt-16">
       {/* Hero */}
       <PageHero
         badge="IN-HOME SERVICES"

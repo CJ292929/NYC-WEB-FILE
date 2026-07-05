@@ -12,7 +12,7 @@ export default function BlogsClient() {
   const rest = BLOG_POSTS.filter((b) => !b.featured)
 
   return (
-    <div className="pt-20">
+    <div className="pt-16">
       {/* Hero */}
       <PageHero
         badge="INSIGHTS"

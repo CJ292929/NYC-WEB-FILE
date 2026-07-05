@@ -8,7 +8,7 @@ import PageHero from '@/components/PageHero'
 
 export default function ClinicsClient() {
   return (
-    <div className="pt-20">
+    <div className="pt-16">
       {/* Hero */}
       <PageHero
         badge="LOCATIONS"

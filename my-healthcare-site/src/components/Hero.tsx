@@ -23,7 +23,7 @@ export default function Hero() {
   return (
     <section
       id="home"
-      className="relative w-full h-[calc(100vh-5rem)] min-h-[520px] overflow-hidden bg-primary-900 mt-20"
+      className="relative w-full h-[calc(100vh-4rem)] min-h-[520px] overflow-hidden bg-primary-900 mt-16"
       aria-label="Hero section"
     >
       {/* Video background */}

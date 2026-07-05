@@ -44,7 +44,7 @@ const HIGHLIGHTS = [
 
 export default function AboutClient() {
   return (
-    <div className="pt-20">
+    <div className="pt-16">
       {/* Hero */}
       <PageHero
         badge="ABOUT US"

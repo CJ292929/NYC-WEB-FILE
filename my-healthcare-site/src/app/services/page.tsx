@@ -59,7 +59,7 @@ export default function ServicesPage() {
   })
 
   return (
-    <div className="pt-20">
+    <div className="pt-16">
       {/* Hero */}
       <section
         className="relative text-white overflow-hidden flex items-center min-h-[400px] md:min-h-[460px] lg:min-h-[520px]"

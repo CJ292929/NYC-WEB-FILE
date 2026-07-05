@@ -49,7 +49,7 @@ const LOCATION_OPTIONS = [
 export default function LocationsPage() {
   return (
     <main className="min-h-screen bg-white">
-      <div className="h-20" aria-hidden />
+      <div className="h-16" aria-hidden />
 
       {/* Hero */}
       <PageHero

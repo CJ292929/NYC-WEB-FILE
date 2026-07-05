@@ -28,7 +28,7 @@ export default function TherapistsClient() {
   const sorted = [...THERAPISTS].sort((a, b) => a.displayOrder - b.displayOrder)
 
   return (
-    <div className="pt-20">
+    <div className="pt-16">
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <section className="relative text-white overflow-hidden flex items-end min-h-[640px] sm:min-h-[540px] md:min-h-[560px] lg:min-h-[600px]">
         {/* Background */}
