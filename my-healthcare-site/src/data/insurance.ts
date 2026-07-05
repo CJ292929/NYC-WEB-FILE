@@ -5,7 +5,8 @@ export interface InsuranceProvider {
 }
 
 export const INSURANCE_PROVIDERS: InsuranceProvider[] = [
-  { id: 'united-healthcare',    name: 'United Healthcare',    logo: '/insurance/United%20Healthcare.png' },
+  { id: 'united-healthcare',         name: 'United Healthcare',         logo: '/insurance/United%20Healthcare.jpeg' },
+  { id: 'a-unitedhealthcare-company', name: 'A UnitedHealthCare Company', logo: '/insurance/A%20UnitedHealthCare%20Company.jpeg' },
   { id: 'aetna',                name: 'Aetna',                logo: '/insurance/aetna-aetna.png' },
   { id: 'aetna-international',  name: 'Aetna International',  logo: '/insurance/aetna%20international.png' },
   { id: 'cigna',                name: 'Cigna',                logo: '/insurance/cigna.png' },

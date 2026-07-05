@@ -44,7 +44,7 @@ export default function BookingForm({ onSuccess }: BookingFormProps) {
       const res = await fetch('/api/booking', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, pageSource: window.location.href }),
       })
       const json = await res.json()
 

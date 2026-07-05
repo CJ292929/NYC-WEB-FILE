@@ -62,3 +62,36 @@ export async function syncToGoogleSheets(record: BookingRecord): Promise<boolean
     reasonForPT: record.reasonForPT,
   })
 }
+
+interface AppointmentRecord {
+  firstName: string
+  lastName: string
+  phone?: string
+  email?: string
+  service?: string
+  insurance?: string
+  preferredDate?: string
+  preferredTime?: string
+  borough?: string
+  message?: string
+  pageSource?: string
+  status?: string
+}
+
+export async function syncAppointmentToSheets(record: AppointmentRecord): Promise<boolean> {
+  return postToSheets({
+    type: 'appointment',
+    firstName:     record.firstName,
+    lastName:      record.lastName,
+    phone:         record.phone         || '',
+    email:         record.email         || '',
+    service:       record.service       || '',
+    insurance:     record.insurance     || '',
+    preferredDate: record.preferredDate || '',
+    preferredTime: record.preferredTime || '',
+    borough:       record.borough       || '',
+    message:       record.message       || '',
+    pageSource:    record.pageSource    || '',
+    status:        record.status        || 'New Lead',
+  })
+}

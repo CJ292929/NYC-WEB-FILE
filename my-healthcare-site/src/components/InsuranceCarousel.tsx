@@ -3,7 +3,8 @@
 import Link from 'next/link'
 
 const PROVIDERS = [
-  { name: 'United Healthcare',    logo: '/insurance/United Healthcare.png' },
+  { name: 'United Healthcare',         logo: '/insurance/United Healthcare.jpeg' },
+  { name: 'A UnitedHealthCare Company', logo: '/insurance/A UnitedHealthCare Company.jpeg' },
   { name: 'Aetna',               logo: '/insurance/aetna-aetna.png' },
   { name: 'Aetna International', logo: '/insurance/aetna international.png' },
   { name: 'Cigna',               logo: '/insurance/cigna.png' },
