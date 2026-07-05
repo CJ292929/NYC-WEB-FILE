@@ -14,6 +14,7 @@ import {
   Filter,
 } from 'lucide-react'
 import rawReviews from '@/data/final_reviews.json'
+import { THERAPISTS } from '@/data/therapists'
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -42,11 +43,19 @@ type SortOption = 'relevant' | 'newest' | 'oldest' | 'highest' | 'lowest'
 const REVIEWS_PER_PAGE = 10
 const LS_KEY = 'nyc_home_rehab_user_reviews'
 
-const LEAVE_REVIEW_PROVIDERS = [
-  'Jerome Rivera, PT, DPT',
-  'Rio Espiritu, PT, DPT',
-  'Charmaine Garcia, PT',
-  'Julianne Esoy Bendita, DPT',
+// Derived from THERAPISTS — auto-updates when a therapist is added.
+// Used in the modal dropdown; submit logic prepends "Dr." to build the stored provider name.
+const LEAVE_REVIEW_PROVIDERS = [...THERAPISTS]
+  .sort((a, b) => a.displayOrder - b.displayOrder)
+  .map((t) => `${t.name}, ${t.credentials}`)
+
+// Filter dropdown options — always shows every therapist regardless of review count.
+// Format matches the stored provider field: "Dr. {name}, {credentials}".
+const FILTER_PROVIDERS = [
+  'All Providers',
+  ...[...THERAPISTS]
+    .sort((a, b) => a.displayOrder - b.displayOrder)
+    .map((t) => `Dr. ${t.name}, ${t.credentials}`),
 ]
 
 const MONTHS: Record<string, number> = {
@@ -56,9 +65,14 @@ const MONTHS: Record<string, number> = {
 }
 
 const MONTH_NAMES = [
-  'January','February','March','April','May','June',
-  'July','August','September','October','November','December',
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
 ]
+
+const INPUT_CLS =
+  'w-full px-4 py-3 rounded-xl border border-gray-200 text-sm bg-white ' +
+  'focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400 ' +
+  'transition-all duration-150'
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -164,7 +178,7 @@ function StarInput({
 }) {
   const [hover, setHover] = useState(0)
   return (
-    <div className="flex gap-1" role="group" aria-label="Choose star rating">
+    <div className="flex gap-1.5" role="group" aria-label="Choose star rating">
       {[1, 2, 3, 4, 5].map((v) => (
         <button
           key={v}
@@ -173,15 +187,15 @@ function StarInput({
           onMouseEnter={() => setHover(v)}
           onMouseLeave={() => setHover(0)}
           aria-label={`${v} star${v > 1 ? 's' : ''}`}
-          className="focus:outline-none focus:ring-2 focus:ring-accent-400 rounded transition-transform hover:scale-110"
+          className="focus:outline-none focus:ring-2 focus:ring-accent-400 rounded transition-transform duration-100 ease-out hover:scale-125 active:scale-110"
         >
           <Star
-            size={30}
-            className={
+            size={34}
+            className={`transition-colors duration-100 ${
               (hover || value) >= v
                 ? 'text-accent-500 fill-accent-500'
                 : 'text-gray-300 fill-gray-300'
-            }
+            }`}
           />
         </button>
       ))}
@@ -305,7 +319,7 @@ function LeaveReviewModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center px-4 py-6"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Leave a Review"
@@ -321,28 +335,29 @@ function LeaveReviewModal({
         initial={{ opacity: 0, scale: 0.96, y: 16 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.96, y: 16 }}
-        transition={{ duration: 0.2 }}
-        className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto"
+        transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
+        className="relative bg-white rounded-2xl shadow-2xl w-full max-w-[760px] max-h-[90vh] flex flex-col overflow-hidden"
       >
-        <div className="p-6 md:p-8">
-          {/* Header */}
-          <div className="flex items-start justify-between mb-6">
-            <div>
-              <h3 className="text-xl font-bold text-primary-700">Leave a Review</h3>
-              <p className="text-sm text-gray-500 mt-0.5">
-                Share your experience with our team
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={onClose}
-              className="w-9 h-9 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors flex-shrink-0 focus:outline-none focus:ring-2 focus:ring-primary-300"
-              aria-label="Close"
-            >
-              <X size={18} />
-            </button>
+        {/* Fixed header — never scrolls */}
+        <div className="flex items-start justify-between px-6 py-5 border-b border-gray-100 flex-shrink-0">
+          <div>
+            <h3 className="text-xl font-bold text-primary-700">Leave a Review</h3>
+            <p className="text-sm text-gray-500 mt-0.5">
+              Share your experience with our team.
+            </p>
           </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-9 h-9 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors flex-shrink-0 ml-4 focus:outline-none focus:ring-2 focus:ring-primary-300"
+            aria-label="Close"
+          >
+            <X size={18} />
+          </button>
+        </div>
 
+        {/* Scrollable body — only this scrolls when viewport is small */}
+        <div className="overflow-y-auto flex-1 px-6 py-5">
           {submitted ? (
             <div className="py-10 text-center">
               <div className="w-16 h-16 rounded-full bg-emerald-100 flex items-center justify-center mx-auto mb-4">
@@ -354,7 +369,7 @@ function LeaveReviewModal({
               </p>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} noValidate className="space-y-5">
+            <form id="review-form" onSubmit={handleSubmit} noValidate className="space-y-4">
               {/* Rating */}
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-2">
@@ -362,41 +377,42 @@ function LeaveReviewModal({
                 </label>
                 <StarInput value={rating} onChange={setRating} />
                 {errors.rating && (
-                  <p className="text-red-500 text-xs mt-1">{errors.rating}</p>
+                  <p className="text-red-500 text-xs mt-1.5">{errors.rating}</p>
                 )}
               </div>
 
-              {/* Name */}
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1.5">
-                  Name{' '}
-                  <span className="text-gray-400 font-normal">(optional)</span>
-                </label>
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Leave blank to remain anonymous"
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400 transition"
-                />
-              </div>
+              {/* Name + Provider — side by side on sm+ */}
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                    Name{' '}
+                    <span className="text-gray-400 font-normal">(optional)</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Leave blank to remain anonymous"
+                    className={INPUT_CLS}
+                  />
+                </div>
 
-              {/* Provider */}
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1.5">
-                  Provider
-                </label>
-                <select
-                  value={provider}
-                  onChange={(e) => setProvider(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400 transition bg-white"
-                >
-                  {LEAVE_REVIEW_PROVIDERS.map((p) => (
-                    <option key={p} value={p}>
-                      {p}
-                    </option>
-                  ))}
-                </select>
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                    Provider
+                  </label>
+                  <select
+                    value={provider}
+                    onChange={(e) => setProvider(e.target.value)}
+                    className={`${INPUT_CLS} appearance-none cursor-pointer`}
+                  >
+                    {LEAVE_REVIEW_PROVIDERS.map((p) => (
+                      <option key={p} value={p}>
+                        {p}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
               {/* General Experience */}
@@ -410,7 +426,7 @@ function LeaveReviewModal({
                   value={experience}
                   onChange={(e) => setExperience(e.target.value)}
                   placeholder="e.g., Back pain, post-surgical rehab, sports injury…"
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400 transition"
+                  className={INPUT_CLS}
                 />
               </div>
 
@@ -421,35 +437,43 @@ function LeaveReviewModal({
                 </label>
                 <textarea
                   value={comment}
-                  onChange={(e) => setComment(e.target.value)}
+                  onChange={(e) => {
+                    setComment(e.target.value)
+                    const el = e.currentTarget
+                    el.style.height = 'auto'
+                    el.style.height = `${Math.min(el.scrollHeight, 200)}px`
+                  }}
                   placeholder="Tell us about your experience…"
-                  rows={4}
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400 transition resize-none"
+                  className={`${INPUT_CLS} resize-none`}
+                  style={{ minHeight: '120px' }}
                 />
                 {errors.comment && (
-                  <p className="text-red-500 text-xs mt-1">{errors.comment}</p>
+                  <p className="text-red-500 text-xs mt-1.5">{errors.comment}</p>
                 )}
-              </div>
-
-              {/* Actions */}
-              <div className="flex gap-3 pt-1">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="flex-1 px-4 py-2.5 rounded-xl border-2 border-gray-200 text-gray-600 font-semibold text-sm hover:border-gray-300 hover:bg-gray-50 transition focus:outline-none focus:ring-2 focus:ring-gray-300"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="flex-1 px-4 py-2.5 rounded-xl bg-primary-600 text-white font-semibold text-sm hover:bg-primary-700 transition focus:outline-none focus:ring-2 focus:ring-primary-400"
-                >
-                  Submit
-                </button>
               </div>
             </form>
           )}
         </div>
+
+        {/* Fixed footer buttons — never scrolls */}
+        {!submitted && (
+          <div className="flex flex-col sm:flex-row sm:justify-end gap-3 px-6 py-4 border-t border-gray-100 flex-shrink-0">
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-full sm:w-auto px-6 py-3 rounded-xl border-2 border-gray-200 text-gray-600 font-semibold text-sm hover:border-gray-300 hover:bg-gray-50 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-gray-300"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              form="review-form"
+              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-primary-600 text-white font-semibold text-sm hover:bg-primary-700 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary-400"
+            >
+              Submit Review
+            </button>
+          </div>
+        )}
       </motion.div>
     </div>
   )
@@ -473,11 +497,6 @@ export default function Testimonials() {
     () => [...localReviews, ...BASE_REVIEWS],
     [localReviews],
   )
-
-  const providers = useMemo(() => {
-    const set = new Set(allReviews.map((r) => r.provider))
-    return ['All Providers', ...Array.from(set)]
-  }, [allReviews])
 
   const summary = useMemo(() => {
     const total = allReviews.length
@@ -699,7 +718,7 @@ export default function Testimonials() {
               />
             </div>
 
-            {/* Provider filter */}
+            {/* Provider filter — options always include every therapist */}
             <div className="relative flex-shrink-0">
               <Filter
                 size={13}
@@ -712,7 +731,7 @@ export default function Testimonials() {
                 aria-label="Filter by provider"
                 className="w-full sm:w-auto pl-9 pr-8 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400 transition bg-white appearance-none cursor-pointer min-w-[190px]"
               >
-                {providers.map((p) => (
+                {FILTER_PROVIDERS.map((p) => (
                   <option key={p} value={p}>
                     {p}
                   </option>
