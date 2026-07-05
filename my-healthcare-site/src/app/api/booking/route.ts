@@ -54,6 +54,7 @@ export async function POST(request: NextRequest) {
         insurance_provider: insuranceProvider,
         insurance_member_id: insuranceMemberId,
         reason_for_pt: reasonForPT,
+        ...(otherInsurance ? { other_insurance: otherInsurance } : {}),
       })
       .select('*')
       .single()
@@ -78,15 +79,6 @@ export async function POST(request: NextRequest) {
       status: record.status,
       created_at: record.created_at,
       updated_at: record.updated_at,
-    }
-
-    // Non-breaking: store otherInsurance if provided (column must exist; silently skips if not)
-    if (otherInsurance) {
-      supabaseAdmin
-        .from('bookings')
-        .update({ other_insurance: otherInsurance })
-        .eq('id', record.id)
-        .then(() => {})
     }
 
     const nameParts = fullName.trim().split(' ')
