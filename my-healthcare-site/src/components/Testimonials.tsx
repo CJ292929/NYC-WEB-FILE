@@ -7,12 +7,14 @@ import {
   Search,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   X,
   Check,
   Clock,
   MessageSquare,
   Filter,
 } from 'lucide-react'
+import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import rawReviews from '@/data/final_reviews.json'
 import { THERAPISTS } from '@/data/therapists'
 
@@ -479,6 +481,70 @@ function LeaveReviewModal({
   )
 }
 
+// ─── ProviderSelect ───────────────────────────────────────────────────────────
+// Replaces the native <select> so the dropdown is guaranteed to open below the
+// trigger. Native selects flip above when near the bottom of the viewport;
+// Radix DropdownMenu with avoidCollisions={false} prevents that.
+
+function ProviderSelect({
+  value,
+  options,
+  onChange,
+}: {
+  value: string
+  options: string[]
+  onChange: (v: string) => void
+}) {
+  return (
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger asChild>
+        <button
+          type="button"
+          aria-label="Filter by provider"
+          className="relative w-full sm:w-auto flex items-center pl-9 pr-8 py-2.5 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400 transition cursor-pointer min-w-[190px] text-left data-[state=open]:border-primary-400 data-[state=open]:ring-2 data-[state=open]:ring-primary-300"
+        >
+          <Filter
+            size={13}
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
+            aria-hidden
+          />
+          <span className="truncate text-gray-700">{value}</span>
+          <ChevronDown
+            size={13}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"
+            aria-hidden
+          />
+        </button>
+      </DropdownMenu.Trigger>
+
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content
+          side="bottom"
+          align="start"
+          sideOffset={6}
+          avoidCollisions={false}
+          style={{ width: 'var(--radix-dropdown-menu-trigger-width)' }}
+          className="z-50 bg-white border border-gray-200 rounded-xl shadow-lg overflow-y-auto max-h-64 py-1 outline-none"
+        >
+          {options.map((p) => (
+            <DropdownMenu.Item
+              key={p}
+              onSelect={() => onChange(p)}
+              className={`px-4 py-2.5 text-sm cursor-pointer outline-none select-none transition-colors hover:bg-primary-50 hover:text-primary-700 focus:bg-primary-50 focus:text-primary-700 ${
+                value === p
+                  ? 'text-primary-700 font-semibold bg-primary-50/60'
+                  : 'text-gray-700'
+              }`}
+            >
+              {p}
+            </DropdownMenu.Item>
+          ))}
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
+  )
+}
+
 // ─── ReviewsSection (main export — replaces old Testimonials) ─────────────────
 
 export default function Testimonials() {
@@ -718,25 +784,13 @@ export default function Testimonials() {
               />
             </div>
 
-            {/* Provider filter — options always include every therapist */}
-            <div className="relative flex-shrink-0">
-              <Filter
-                size={13}
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
-                aria-hidden
-              />
-              <select
+            {/* Provider filter — custom dropdown guaranteed to open below */}
+            <div className="flex-shrink-0">
+              <ProviderSelect
                 value={providerFilter}
-                onChange={(e) => handleProvider(e.target.value)}
-                aria-label="Filter by provider"
-                className="w-full sm:w-auto pl-9 pr-8 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400 transition bg-white appearance-none cursor-pointer min-w-[190px]"
-              >
-                {FILTER_PROVIDERS.map((p) => (
-                  <option key={p} value={p}>
-                    {p}
-                  </option>
-                ))}
-              </select>
+                options={FILTER_PROVIDERS}
+                onChange={handleProvider}
+              />
             </div>
 
             {/* Sort */}
