@@ -15,7 +15,7 @@ const inter = Inter({
 const siteName = 'NYC Home Rehab Physical Therapy'
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://nychomerehab.com'
 const siteDescription =
-  'NYC Home Rehab Physical Therapy PLLC — Licensed physical therapists deliver expert in-home PT, outpatient clinic care, and telehealth across all five NYC boroughs. Medicare accepted. No referral needed. Founded by Dr. Jerome T. Rivera Jr., PT, DPT.'
+  'NYC Home Rehab Physical Therapy PLLC — Licensed physical therapists deliver expert in-home PT, outpatient clinic care, and telehealth across Manhattan, Brooklyn, and Queens. Medicare accepted. No referral needed. Founded by Dr. Jerome T. Rivera Jr., PT, DPT.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     'NYC Home Rehab Physical Therapy',
     'Dr Jerome Rivera physical therapy',
     'in-home PT Manhattan',
-    'in-home PT Brooklyn Queens Bronx',
+    'in-home PT Brooklyn Queens Manhattan',
     'physical therapy Midtown Manhattan',
     'physical therapy Woodside Queens',
     'physical therapy Astoria LIC',
@@ -54,7 +54,7 @@ export const metadata: Metadata = {
     locale: 'en_US',
     url: siteUrl,
     siteName,
-    title: 'NYC Home Rehab Physical Therapy | In-Home PT Across All 5 NYC Boroughs',
+    title: 'NYC Home Rehab Physical Therapy | In-Home PT Across Manhattan, Brooklyn & Queens',
     description: siteDescription,
     images: [
       {
@@ -142,8 +142,6 @@ const jsonLd = {
     'Manhattan, NY',
     'Brooklyn, NY',
     'Queens, NY',
-    'Bronx, NY',
-    'Staten Island, NY',
     'Astoria, NY',
     'Long Island City, NY',
     'Woodside, NY',

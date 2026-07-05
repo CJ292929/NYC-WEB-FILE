@@ -858,11 +858,11 @@ export const SERVICES: Service[] = [
     category: 'Training & Assessment',
     image: '/images/services/home-based-physical-therapy.jpeg',
     shortDescription:
-      'Full physical therapy services delivered directly to your home across all five NYC boroughs by licensed therapists.',
+      'Full physical therapy services delivered directly to your home across Manhattan, Brooklyn, and Queens by licensed therapists.',
     fullDescription: [
       'Home-based physical therapy brings expert, personalized rehabilitation directly to where you live. Our licensed physical therapists travel to your home with all necessary equipment, delivering the same quality of care you would receive in a clinic — without the stress of transportation.',
       'In-home PT is ideal for patients who are homebound due to recent surgery, injury, illness, or mobility limitations, but it also benefits those who simply prefer the convenience, privacy, and comfort of receiving care at home.',
-      'We serve all five NYC boroughs — Manhattan, Brooklyn, Queens, the Bronx, and Staten Island — as well as surrounding areas. All visits are one-on-one with your therapist, with no scheduling gaps or shared attention.',
+      'We serve Manhattan, Brooklyn, Queens, and surrounding areas. All visits are one-on-one with your therapist, with no scheduling gaps or shared attention.',
     ],
     benefits: [
       'No transportation required — we come to you',
@@ -877,7 +877,7 @@ export const SERVICES: Service[] = [
       'Anyone who prefers in-home care for convenience',
       'Those recovering from surgery in the early stages',
       'Older adults with transportation barriers',
-      'Patients in all five NYC boroughs and surrounding areas',
+      'Patients in Manhattan, Brooklyn, Queens, and surrounding areas',
     ],
     duration: '45–60 minutes',
     faqs: [
@@ -889,7 +889,7 @@ export const SERVICES: Service[] = [
       {
         question: 'What areas do you serve?',
         answer:
-          'We serve all five NYC boroughs: Manhattan, Brooklyn, Queens, the Bronx, and Staten Island. We also have clinic locations in Midtown Manhattan, Woodside (Queens), and Astoria/LIC.',
+          'We serve Manhattan, Brooklyn, and Queens. We also have clinic locations in Midtown Manhattan, Woodside (Queens), and Astoria/LIC.',
       },
     ],
     relatedServices: [

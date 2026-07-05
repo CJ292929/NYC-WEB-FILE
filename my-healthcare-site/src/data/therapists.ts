@@ -464,7 +464,7 @@ export const THERAPISTS: Therapist[] = [
     fullBio: [
       'Noreen De los Reyes is a licensed Physical Therapist Assistant in New York with clinical experience delivering high-quality rehabilitative care in outpatient orthopedic, occupational injury, and multidisciplinary rehabilitation settings. She works under the supervision of licensed physical therapists to support patients recovering from work-related injuries, accidents, and a wide range of neuromusculoskeletal conditions.',
       'She completed her Physical Therapy education at Cebu Doctors University in the Philippines. She is licensed as a Physical Therapist Assistant in New York State and is also a licensed Physical Therapist in the Philippines, providing her with a strong international clinical foundation and a comprehensive understanding of rehabilitative care across healthcare systems.',
-      'Her professional experience spans multiple outpatient clinics in New York City, including Manhattan, Queens, and the Bronx, where she assists in implementing individualized plans of care for patients with work-related and accident-related injuries. Her responsibilities include guiding patients through therapeutic exercises, applying physical therapy modalities, monitoring patient responses, documenting progress, and ensuring adherence to safety, compliance, and return-to-work protocols.',
+      'Her professional experience spans multiple outpatient clinics in New York City, including Manhattan and Queens, where she assists in implementing individualized plans of care for patients with work-related and accident-related injuries. Her responsibilities include guiding patients through therapeutic exercises, applying physical therapy modalities, monitoring patient responses, documenting progress, and ensuring adherence to safety, compliance, and return-to-work protocols.',
       'Her clinical background includes experience in hospital-based outpatient rehabilitation in the Philippines, where she treated pediatric, adult, and geriatric patients with neurological, cardiovascular, pulmonary, and musculoskeletal conditions. She performed patient evaluations, delivered skilled physical therapy interventions, and supported patients in achieving maximum functional independence at home and in the community.',
       'Noreen is committed to providing compassionate, patient-centered care and values teamwork, clinical precision, and functional goal achievement. She brings professionalism, adaptability, and strong communication skills to every patient interaction and is dedicated to supporting recovery, independence, and long-term functional success.',
     ],
@@ -493,7 +493,6 @@ export const THERAPISTS: Therapist[] = [
     experience: [
       'Outpatient clinics in Manhattan',
       'Outpatient clinics in Queens',
-      'Outpatient clinics in the Bronx',
       'Hospital-based outpatient rehabilitation (Philippines)',
       'Multidisciplinary rehabilitation settings',
     ],

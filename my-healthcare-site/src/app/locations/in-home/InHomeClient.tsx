@@ -18,7 +18,7 @@ const HOW_IT_WORKS = [
     step: '02',
     title: 'We Come to You',
     description:
-      'Your licensed therapist arrives at your home with all necessary equipment at your scheduled time — anywhere in the five boroughs.',
+      'Your licensed therapist arrives at your home with all necessary equipment at your scheduled time — across Manhattan, Brooklyn, and Queens.',
   },
   {
     step: '03',
@@ -40,7 +40,7 @@ const BENEFITS = [
   { icon: CheckCircle2, title: 'Real-World Training', description: 'Practice transfers, stairs, and mobility tasks in your actual home environment.' },
   { icon: Shield, title: 'Insurance Covered', description: 'Medicare and most private insurance plans cover in-home physical therapy.' },
   { icon: Clock, title: 'Flexible Scheduling', description: 'Early mornings and evenings available. We fit your life, not the other way around.' },
-  { icon: MapPin, title: 'All 5 NYC Boroughs', description: 'Manhattan, Brooklyn, Queens, the Bronx, and Staten Island — all served.' },
+  { icon: MapPin, title: 'Manhattan, Brooklyn & Queens', description: 'Manhattan, Brooklyn, and Queens — all served with in-home PT.' },
 ]
 
 const FAQS = [
@@ -98,7 +98,7 @@ export default function InHomeClient() {
             <span className="text-accent-300">Directly to You</span>
           </>
         }
-        description="Expert, licensed physical therapists travel to your home across all five NYC boroughs. No transportation. No waiting rooms. Just exceptional one-on-one care."
+        description="Expert, licensed physical therapists travel to your home across Manhattan, Brooklyn, and Queens. No transportation. No waiting rooms. Just exceptional one-on-one care."
         cta={
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <BookNowButton variant="white" size="lg" text="Schedule In-Home Visit" />
@@ -186,14 +186,14 @@ export default function InHomeClient() {
         <div className="max-w-7xl mx-auto">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }} className="text-center mb-14">
             <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-              Service Areas Across <span className="text-gradient">All 5 Boroughs</span>
+              Service Areas Across <span className="text-gradient">NYC</span>
             </h2>
             <p className="text-lg text-gray-600 max-w-2xl mx-auto">
               We serve patients throughout New York City. Don\'t see your neighborhood? Give us a
               call — we may still be able to reach you.
             </p>
           </motion.div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {IN_HOME_SERVICE_AREAS.map((area, i) => (
               <motion.div
                 key={area.borough}

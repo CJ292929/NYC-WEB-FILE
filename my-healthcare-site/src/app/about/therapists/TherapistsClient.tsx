@@ -68,7 +68,7 @@ export default function TherapistsClient() {
             className="mx-auto leading-relaxed text-base md:text-lg lg:text-[22px] mb-10"
             style={{ color: 'rgba(255,255,255,.92)', maxWidth: '760px' }}
           >
-            Expert care from licensed, experienced professionals dedicated to your recovery across all 5 NYC boroughs.
+            Expert care from licensed, experienced professionals dedicated to your recovery across Manhattan, Brooklyn, and Queens.
           </motion.p>
 
           {/* Stats — glass cards */}

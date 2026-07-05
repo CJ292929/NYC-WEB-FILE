@@ -7,7 +7,7 @@ import PageHero from '@/components/PageHero'
 export const metadata: Metadata = {
   title: 'Our Locations | NYC Home Rehab Physical Therapy',
   description:
-    'Visit NYC Home Rehab PT at our 3 clinic locations in Midtown Manhattan, Woodside, and Astoria — or we come to you anywhere in all 5 NYC boroughs. Call 347-997-0221.',
+    'Visit NYC Home Rehab PT at our 3 clinic locations in Midtown Manhattan, Woodside, and Astoria — or we come to you across Manhattan, Brooklyn, and Queens. Call 347-997-0221.',
 }
 
 const LOCATION_OPTIONS = [
@@ -31,14 +31,13 @@ const LOCATION_OPTIONS = [
   {
     icon: Home,
     title: 'In-Home Services',
-    subtitle: 'We come to you — all 5 boroughs',
+    subtitle: 'We come to you — Manhattan, Brooklyn & Queens',
     description:
       'Our licensed therapists travel to your home with all necessary equipment, delivering one-on-one care wherever you are in New York City. No transportation, no waiting rooms.',
     href: '/locations/in-home',
     cta: 'Learn About In-Home PT',
     highlights: [
       'Manhattan, Brooklyn & Queens',
-      'The Bronx & Staten Island',
       'Flexible scheduling — early mornings & evenings',
     ],
     color: 'bg-accent-50 border-accent-200',
@@ -56,7 +55,7 @@ export default function LocationsPage() {
       <PageHero
         badge="LOCATIONS"
         heading="Find Us Across NYC"
-        description="Three clinic locations across New York City — or our therapists come directly to you anywhere in all five boroughs."
+        description="Three clinic locations across New York City — or our therapists come directly to you across Manhattan, Brooklyn, and Queens."
       />
 
       {/* Options */}

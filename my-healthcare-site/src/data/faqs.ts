@@ -83,8 +83,8 @@ export const FAQS: FAQ[] = [
     category: 'Service Areas & Home Visits',
     question: 'What areas of NYC do you serve?',
     answer:
-      'We serve all five NYC boroughs: Manhattan, Brooklyn, Queens, the Bronx, and Staten Island. Popular neighborhoods include Midtown, Astoria, Long Island City, Woodside, Sunnyside, Jackson Heights, and many more. We also have clinic locations in Midtown Manhattan (W 45th St), Woodside (67th St), and Astoria (30th Ave).',
-    keywords: ['area', 'serve', 'borough', 'manhattan', 'brooklyn', 'queens', 'bronx', 'staten island', 'astoria', 'woodside', 'midtown', 'location', 'where', 'neighborhood', 'lic', 'sunnyside', 'jackson heights', 'cover'],
+      'We serve Manhattan, Brooklyn, and Queens. Popular neighborhoods include Midtown, Astoria, Long Island City, Woodside, Sunnyside, Jackson Heights, and many more. We also have clinic locations in Midtown Manhattan (W 45th St), Woodside (67th St), and Astoria (30th Ave).',
+    keywords: ['area', 'serve', 'borough', 'manhattan', 'brooklyn', 'queens', 'astoria', 'woodside', 'midtown', 'location', 'where', 'neighborhood', 'lic', 'sunnyside', 'jackson heights', 'cover'],
     suggestedActions: ['book_appointment', 'view_locations'],
   },
 

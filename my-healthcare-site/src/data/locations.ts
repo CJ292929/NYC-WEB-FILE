@@ -125,18 +125,4 @@ export const IN_HOME_SERVICE_AREAS = [
       'Jamaica', 'Forest Hills', 'Sunnyside', 'Rego Park', 'Howard Beach',
     ],
   },
-  {
-    borough: 'Bronx',
-    neighborhoods: [
-      'Riverdale', 'Fordham', 'Pelham Parkway', 'Mott Haven', 'Hunts Point',
-      'Norwood', 'Morris Heights', 'Co-op City', 'Throgs Neck', 'City Island',
-    ],
-  },
-  {
-    borough: 'Staten Island',
-    neighborhoods: [
-      'St. George', 'Stapleton', 'New Dorp', 'Tottenville', 'Great Kills',
-      'Eltingville', 'Annadale', 'Richmond Valley', 'Mariner\'s Harbor', 'Willowbrook',
-    ],
-  },
 ]

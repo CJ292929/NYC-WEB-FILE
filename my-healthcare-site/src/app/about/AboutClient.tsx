@@ -19,7 +19,7 @@ const SUB_PAGES = [
     icon: Users,
     title: 'Meet Our Therapists',
     description:
-      '16+ licensed PTs and specialists committed to your recovery across all 5 NYC boroughs.',
+      '16+ licensed PTs and specialists committed to your recovery across Manhattan, Brooklyn, and Queens.',
     href: '/about/therapists',
     cta: 'Meet the Team',
   },
@@ -35,7 +35,7 @@ const SUB_PAGES = [
 
 const HIGHLIGHTS = [
   'Founded in 2025 by Dr. Jerome T. Rivera Jr., PT, DPT',
-  'Serving all 5 NYC boroughs — in-home and in-clinic',
+  'Serving Manhattan, Brooklyn & Queens — in-home and in-clinic',
   '15+ licensed physical therapists on staff',
   'Medicare & most commercial insurance accepted',
   'No referral needed — Direct Access PT in New York State',

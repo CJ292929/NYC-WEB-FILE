@@ -13,7 +13,7 @@ const FAQS = [
   {
     question: 'What areas of NYC do you serve?',
     answer:
-      'We serve all five boroughs of New York City. Our licensed therapists travel directly to your home, and we also have clinic locations in Midtown Manhattan (W 45th St), Woodside (67th St), and Astoria (30th Ave).',
+      'We serve Manhattan, Brooklyn, and Queens. Our licensed therapists travel directly to your home, and we also have clinic locations in Midtown Manhattan (W 45th St), Woodside (67th St), and Astoria (30th Ave).',
   },
   {
     question: 'How does home physical therapy work?',

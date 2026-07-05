@@ -134,10 +134,10 @@ function buildEntries(): KnowledgeEntry[] {
   ).join('\n')
   entries.push({
     id: 'service-areas',
-    content: `We provide in-home physical therapy across all five NYC boroughs:\n${areaText}\n\nWe also have clinic locations in Midtown Manhattan (25 W 45th St), Woodside Queens (41-35 67th St), and Astoria/LIC (23-08 30th Ave).`,
+    content: `We provide in-home physical therapy across Manhattan, Brooklyn, and Queens:\n${areaText}\n\nWe also have clinic locations in Midtown Manhattan (25 W 45th St), Woodside Queens (41-35 67th St), and Astoria/LIC (23-08 30th Ave).`,
     keywords: [
       'area', 'serve', 'borough', 'location', 'where', 'neighborhood', 'travel', 'come to',
-      'home visit', 'in-home', 'manhattan', 'brooklyn', 'queens', 'bronx', 'staten island', 'nyc',
+      'home visit', 'in-home', 'manhattan', 'brooklyn', 'queens', 'nyc',
       'astoria', 'woodside', 'midtown', 'lic', 'long island city',
       ...IN_HOME_SERVICE_AREAS.flatMap(a => [
         a.borough.toLowerCase(),
@@ -192,7 +192,7 @@ function buildEntries(): KnowledgeEntry[] {
 
   entries.push({
     id: 'about',
-    content: 'NYC Home Rehab Physical Therapy is a leading provider of in-home and outpatient physical therapy services across all five NYC boroughs. Founded by Dr. Jerome T. Rivera Jr., PT, DPT, we specialize in bringing expert, personalized rehabilitation directly to patients in the comfort of their own homes. We have 16+ licensed therapists and 21+ specialized services. No referral needed — New York State allows direct access to physical therapy.',
+    content: 'NYC Home Rehab Physical Therapy is a leading provider of in-home and outpatient physical therapy services across Manhattan, Brooklyn, and Queens. Founded by Dr. Jerome T. Rivera Jr., PT, DPT, we specialize in bringing expert, personalized rehabilitation directly to patients in the comfort of their own homes. We have 16+ licensed therapists and 21+ specialized services. No referral needed — New York State allows direct access to physical therapy.',
     keywords: [
       'about', 'nyc home rehab', 'company', 'who are', 'what is', 'founded',
       'history', 'mission', 'overview', 'clinic', 'practice', 'organization',

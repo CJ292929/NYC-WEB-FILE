@@ -172,7 +172,7 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
                 <span className="text-accent-400">Recovery Journey</span>
               </h2>
               <p className="text-white/75 text-sm leading-relaxed max-w-xs">
-                Expert physical therapy delivered to your home across all 5 NYC boroughs.
+                Expert physical therapy delivered to your home across Manhattan, Brooklyn, and Queens.
               </p>
             </div>
 

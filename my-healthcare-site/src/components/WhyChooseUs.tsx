@@ -19,7 +19,7 @@ const REASONS = [
     icon: Home,
     title: 'In-Home PT Delivered to You',
     description:
-      'No commute, no waiting room. Our licensed PTs travel to your home across all five NYC boroughs — bringing everything needed for a full clinical session.',
+      'No commute, no waiting room. Our licensed PTs travel to your home across Manhattan, Brooklyn, and Queens — bringing everything needed for a full clinical session.',
   },
   {
     icon: BadgeCheck,

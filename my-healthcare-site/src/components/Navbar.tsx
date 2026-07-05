@@ -45,11 +45,9 @@ const INSURANCE_ITEMS: MobileItem[] = [
 ]
 
 const LOCATION_ITEMS: MobileItem[] = [
-  { label: 'Manhattan',     href: '/locations/clinics' },
-  { label: 'Brooklyn',      href: '/locations/in-home' },
-  { label: 'Queens',        href: '/locations/in-home' },
-  { label: 'Bronx',         href: '/locations/in-home' },
-  { label: 'Staten Island', href: '/locations/in-home' },
+  { label: 'Manhattan', href: '/locations/clinics' },
+  { label: 'Brooklyn',  href: '/locations/in-home' },
+  { label: 'Queens',    href: '/locations/in-home' },
 ]
 
 const CONTACT_ITEMS: MobileItem[] = [
@@ -254,8 +252,8 @@ export default function Navbar() {
               })}
             </nav>
 
-            {/* Right side: Phone + Book Now */}
-            <div className="hidden lg:flex items-center gap-4">
+            {/* Right side: Phone + Book Now + Zocdoc */}
+            <div className="hidden lg:flex items-center gap-3">
               <a
                 href="tel:+13479970221"
                 className="flex items-center gap-2 text-sm font-semibold text-primary-600 hover:text-accent-500 transition-colors duration-300"
@@ -263,6 +261,14 @@ export default function Navbar() {
               >
                 <Phone size={15} className="text-accent-500" aria-hidden />
                 347-997-0221
+              </a>
+              <a
+                href="https://www.zocdoc.com/booking-link/practice/nyc-home-rehab-physical-therapy-140036"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border-2 border-primary-600 text-primary-600 hover:bg-primary-600 hover:text-white transition-all duration-300"
+              >
+                Book with Zocdoc
               </a>
               <BookNowButton size="sm" variant="primary" />
             </div>
@@ -409,6 +415,14 @@ export default function Navbar() {
                 >
                   <Phone size={16} />
                   347-997-0221
+                </a>
+                <a
+                  href="https://www.zocdoc.com/booking-link/practice/nyc-home-rehab-physical-therapy-140036"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center w-full px-6 py-3 text-base font-medium rounded-lg border-2 border-primary-600 text-primary-600 hover:bg-primary-600 hover:text-white transition-all duration-300"
+                >
+                  Book with Zocdoc
                 </a>
                 <BookNowButton size="md" variant="primary" className="w-full justify-center" />
               </div>

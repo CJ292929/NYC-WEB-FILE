@@ -136,7 +136,7 @@ export default function ServicesPage() {
               }}
             >
               21 specialized therapy services delivered by licensed physical therapists — directly
-              to your home across all five NYC boroughs.
+              to your home across Manhattan, Brooklyn, and Queens.
             </p>
 
             {/* CTA */}

@@ -278,7 +278,7 @@ export default function Testimonials() {
             {[
               { value: '4.9/5', label: 'Average Rating', sub: 'Based on 200+ reviews' },
               { value: '98%', label: 'Would Recommend', sub: 'To friends and family' },
-              { value: '2,500+', label: 'Patients Helped', sub: 'Across all 5 boroughs' },
+              { value: '2,500+', label: 'Patients Helped', sub: 'Across Manhattan, Brooklyn & Queens' },
             ].map(({ value, label, sub }) => (
               <div key={label} className="flex flex-col items-center group cursor-default">
                 <div className="text-4xl font-black bg-gradient-to-br from-accent-400 to-accent-300 bg-clip-text text-transparent group-hover:scale-110 transition-transform inline-block">

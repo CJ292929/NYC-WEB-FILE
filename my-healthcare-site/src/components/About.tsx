@@ -149,7 +149,7 @@ export default function About() {
             <p className="text-gray-600 leading-relaxed">
               Our hybrid care model means you can start treatment in your home and transition to
               one of our three NYC clinic locations in Midtown Manhattan, Woodside, or Astoria as
-              you progress. With a team of 15+ licensed therapists, we cover all five boroughs and
+              you progress. With a team of 15+ licensed therapists, we serve Manhattan, Brooklyn, and Queens —
               offer 21+ specialized services tailored to your condition and recovery goals.
             </p>
 

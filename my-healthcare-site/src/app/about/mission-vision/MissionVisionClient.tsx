@@ -41,7 +41,7 @@ const VALUES = [
     icon: MapPin,
     title: 'Community',
     description:
-      'We are rooted in NYC and committed to improving the health and wellbeing of the communities we serve across all five boroughs.',
+      'We are rooted in NYC and committed to improving the health and wellbeing of the communities we serve across Manhattan, Brooklyn, and Queens.',
   },
 ]
 
