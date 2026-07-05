@@ -192,36 +192,36 @@ export default function Navbar() {
         transition={{ duration: 0.5 }}
         className="fixed top-0 left-0 right-0 z-50 bg-white shadow-md border-b border-gray-100"
       >
-        <div className="max-w-7xl mx-auto px-4 md:px-8">
-          <div className="flex items-center justify-between h-20">
+        <div className="max-w-7xl mx-auto px-4 md:px-6">
+          <div className="flex items-center justify-between h-16 gap-2">
 
-            {/* Logo */}
+            {/* Logo — flex-shrink-0 prevents it from compressing */}
             <Link
               href="/"
-              className="flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 rounded-lg"
+              className="flex items-center gap-2 flex-shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 rounded-lg"
             >
-              <div className="relative h-12 w-12">
+              <div className="relative h-10 w-10">
                 <Image
                   src="/images/logo.png"
                   alt="NYC Home Rehab Physical Therapy Logo"
                   fill
                   className="object-contain"
                   priority
-                  sizes="48px"
+                  sizes="40px"
                 />
               </div>
               <div className="flex flex-col">
-                <span className="font-bold text-lg leading-tight text-primary-600">
+                <span className="font-bold text-base leading-tight text-primary-600 whitespace-nowrap">
                   NYC Home Rehab
                 </span>
-                <span className="text-xs font-medium tracking-wider leading-tight text-accent-700">
+                <span className="text-xs font-medium tracking-wider leading-tight text-accent-700 whitespace-nowrap">
                   PHYSICAL THERAPY
                 </span>
               </div>
             </Link>
 
-            {/* Desktop Nav */}
-            <nav className="hidden lg:flex items-center gap-0.5" aria-label="Main navigation">
+            {/* Desktop Nav — flex-1 lets it fill remaining space; justify-center keeps links centered */}
+            <nav className="hidden lg:flex flex-1 items-center justify-center gap-0" aria-label="Main navigation">
               {NAV_ITEMS.map((item) => {
                 const key = item.label.toLowerCase()
                 const isActive = openDropdown === key
@@ -233,7 +233,7 @@ export default function Navbar() {
                   >
                     <button
                       onClick={() => setOpenDropdown(isActive ? null : key)}
-                      className={`flex items-center gap-1 px-3.5 py-2 rounded-lg text-sm font-medium transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 text-primary-600 hover:text-accent-600 hover:bg-accent-50 ${
+                      className={`flex items-center gap-0.5 px-2.5 py-2 rounded-lg text-sm font-medium transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 text-primary-600 hover:text-accent-600 hover:bg-accent-50 ${
                         isActive ? 'bg-accent-50 text-accent-600' : ''
                       }`}
                       aria-expanded={isActive}
@@ -241,7 +241,7 @@ export default function Navbar() {
                     >
                       {item.label}
                       <ChevronDown
-                        size={14}
+                        size={13}
                         className={`transition-transform duration-200 ${
                           isActive ? 'rotate-180 text-accent-500' : 'text-primary-600/60'
                         }`}
@@ -252,21 +252,21 @@ export default function Navbar() {
               })}
             </nav>
 
-            {/* Right side: Phone + Book Now + Zocdoc */}
-            <div className="hidden lg:flex items-center gap-3">
+            {/* Right side — flex-shrink-0 keeps it from collapsing */}
+            <div className="hidden lg:flex items-center gap-2 flex-shrink-0">
               <a
                 href="tel:+13479970221"
-                className="flex items-center gap-2 text-sm font-semibold text-primary-600 hover:text-accent-500 transition-colors duration-300"
+                className="flex items-center gap-1.5 text-sm font-semibold text-primary-600 hover:text-accent-500 transition-colors duration-300 whitespace-nowrap"
                 aria-label="Call us at 347-997-0221"
               >
-                <Phone size={15} className="text-accent-500" aria-hidden />
+                <Phone size={14} className="text-accent-500" aria-hidden />
                 347-997-0221
               </a>
               <a
                 href="https://www.zocdoc.com/booking-link/practice/nyc-home-rehab-physical-therapy-140036"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border-2 border-primary-600 text-primary-600 hover:bg-primary-600 hover:text-white transition-all duration-300"
+                className="inline-flex items-center justify-center whitespace-nowrap px-3 py-1.5 text-sm font-medium rounded-lg border-2 border-primary-600 text-primary-600 hover:bg-primary-600 hover:text-white transition-all duration-300"
               >
                 Book with Zocdoc
               </a>
