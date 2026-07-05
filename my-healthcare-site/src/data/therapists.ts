@@ -26,7 +26,7 @@ export const THERAPISTS: Therapist[] = [
     credentials: 'PT, DPT',
     title: 'Doctor of Physical Therapy | Founder',
     serviceTypes: ['Physical Therapy (Clinic)', 'Physical Therapy (Home Visit)'],
-    image: '/images/therapists/jerome-rivera.jpeg',
+    image: '/images/therapists/jerome-rivera.jpg',
     isFounder: true,
     displayOrder: 1,
     shortBio:

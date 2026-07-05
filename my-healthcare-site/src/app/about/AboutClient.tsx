@@ -67,7 +67,7 @@ export default function AboutClient() {
             {/* Portrait */}
             <div className="relative rounded-3xl overflow-hidden shadow-2xl aspect-[4/5]">
               <Image
-                src="/images/therapists/jerome-rivera.jpeg"
+                src="/images/therapists/jerome-rivera.jpg"
                 alt="Dr. Jerome T. Rivera Jr., PT, DPT — Founder of NYC Home Rehab Physical Therapy"
                 fill
                 quality={90}
