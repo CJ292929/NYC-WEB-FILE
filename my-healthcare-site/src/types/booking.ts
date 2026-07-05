@@ -18,25 +18,21 @@ export interface BookingRecord extends BookingFormData {
 
 export const INSURANCE_PROVIDERS = [
   'Cigna',
-  'American Transit',
-  'Medicare Supplement',
   'Aetna',
-  'Medicare Advantage',
-  'Aetna International',
-  'NY Empire BCBS',
+  'Blue Cross Blue Shield',
   'NO FAULT NY PIP',
   'Oxford Health Insurance',
   'NYCE PPO Plan',
   'Meritain Health',
-  'Medicare QMB',
+  'Traditional Medicare (Part B)',
   'Kaiser Permanente',
   'Humana',
-  'Global Excel',
+  'Global Excel Management',
   'Empire NYSHIP',
-  'EmblemHealth GHI Health',
-  'EmblemHealth Senior',
+  'EmblemHealth/GHI/HIP',
   'UnitedHealthcare',
-  'A UnitedHealthcare Company (UMR)',
+  'UMR',
+  'Others (Please Specify)',
 ] as const
 
 export type InsuranceProvider = (typeof INSURANCE_PROVIDERS)[number]

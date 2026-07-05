@@ -1,71 +1,151 @@
 'use client'
 
-import { useEffect, useState, useRef, useCallback } from 'react'
-import { motion, useInView, AnimatePresence } from 'framer-motion'
-import { supabase } from '@/lib/supabase'
-import { Testimonial } from '@/types'
-import { Star, ChevronLeft, ChevronRight, Quote } from 'lucide-react'
-import { getInitials } from '@/lib/utils'
+import { useState, useMemo, useCallback, useEffect } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import {
+  Star,
+  Search,
+  ChevronLeft,
+  ChevronRight,
+  X,
+  Check,
+  Clock,
+  MessageSquare,
+  Filter,
+} from 'lucide-react'
+import rawReviews from '@/data/final_reviews.json'
 
-// Real review from Zocdoc. Additional testimonials below are placeholders — replace with real patient reviews once written consent is obtained.
-const PLACEHOLDER_TESTIMONIALS: Omit<Testimonial, 'id' | 'created_at' | 'is_active' | 'display_order'>[] = [
-  {
-    patient_name: 'Verified Zocdoc Patient',
-    review:
-      'The only provider available on Sunday. So grateful for his great skills. It\'s very clear he cares about his patients.',
-    rating: 5,
-    service_type: 'Physical Therapy — Dr. Jerome Rivera',
-  },
-  {
-    // TODO: Replace with a real patient review (written consent required)
-    patient_name: 'Margaret D.',
-    review:
-      'After my hip replacement, I was dreading the commute to a therapy center. NYC Home Rehab was a game changer — my therapist came to me three times a week and I recovered faster than expected.',
-    rating: 5,
-    service_type: 'Post-Surgical Rehabilitation',
-  },
-  {
-    // TODO: Replace with a real patient review (written consent required)
-    patient_name: 'Robert T.',
-    review:
-      'My father had a stroke and needed neurological rehab. The team was professional, patient, and truly cared about his progress. Within four months he was walking again. Incredible dedication.',
-    rating: 5,
-    service_type: 'Neurological Rehabilitation',
-  },
-  {
-    // TODO: Replace with a real patient review (written consent required)
-    patient_name: 'Linda K.',
-    review:
-      'Having physical therapy at home made every session so much more practical and effective. Dr. Rivera and his team noticed movement issues in my actual environment that a clinic PT never would have caught.',
-    rating: 5,
-    service_type: 'Home-Based Physical Therapy',
-  },
-  {
-    // TODO: Replace with a real patient review (written consent required)
-    patient_name: 'Susan M.',
-    review:
-      'Friendly, punctual, and highly skilled. They handled my Medicare billing seamlessly and always checked in between sessions. I feel like I have my life back thanks to this incredible team.',
-    rating: 5,
-    service_type: 'Balance & Fall Prevention',
-  },
-  {
-    // TODO: Replace with a real patient review (written consent required)
-    patient_name: 'Carlos R.',
-    review:
-      'No referral needed was a huge deal for me. I was able to start treatment the same week I called. The therapist was encouraging and built a plan around my schedule and home setup.',
-    rating: 5,
-    service_type: 'Manual Therapy',
-  },
+// ─── Types ──────────────────────────────────────────────────────────────────
+
+interface RawReview {
+  provider: string
+  comment: string
+  patient_info?: string
+  date?: string
+}
+
+interface ParsedReview {
+  id: string
+  provider: string
+  comment: string
+  name: string
+  date: string
+  verified: boolean
+  pending: boolean
+  rating: number
+}
+
+type SortOption = 'relevant' | 'newest' | 'oldest' | 'highest' | 'lowest'
+
+// ─── Constants ───────────────────────────────────────────────────────────────
+
+const REVIEWS_PER_PAGE = 10
+const LS_KEY = 'nyc_home_rehab_user_reviews'
+
+const LEAVE_REVIEW_PROVIDERS = [
+  'Jerome Rivera, PT, DPT',
+  'Rio Espiritu, PT, DPT',
+  'Charmaine Garcia, PT',
+  'Julianne Esoy Bendita, DPT',
 ]
 
-function StarRating({ rating }: { rating: number }) {
+const MONTHS: Record<string, number> = {
+  January: 1, February: 2, March: 3, April: 4,
+  May: 5, June: 6, July: 7, August: 8,
+  September: 9, October: 10, November: 11, December: 12,
+}
+
+const MONTH_NAMES = [
+  'January','February','March','April','May','June',
+  'July','August','September','October','November','December',
+]
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+
+function parsePatientInfo(raw: string): { name: string; date: string; verified: boolean } {
+  const verified = raw.includes('Verified patient')
+  const initialsHidden = raw.includes('Initials hidden')
+  const dateMatch = raw.match(/([A-Z][a-z]+ \d+, \d{4})/)
+  const date = dateMatch ? dateMatch[1] : ''
+  let name = raw
+    .replace(date, '')
+    .replace('Verified patient', '')
+    .replace('Initials hidden', '')
+    .replace(/\.$/, '')
+    .trim()
+  if (!name || initialsHidden) name = 'Anonymous'
+  return { name, date, verified }
+}
+
+function toTimestamp(dateStr: string): number {
+  if (!dateStr) return 0
+  const m = dateStr.match(/([A-Z][a-z]+) (\d+), (\d{4})/)
+  if (!m) return 0
+  return new Date(parseInt(m[3]), (MONTHS[m[1]] || 1) - 1, parseInt(m[2])).getTime()
+}
+
+function initials(name: string): string {
+  if (name === 'Anonymous') return '?'
+  return name
+    .split(' ')
+    .map((w) => w[0] ?? '')
+    .join('')
+    .toUpperCase()
+    .slice(0, 2)
+}
+
+function parseAllReviews(raw: RawReview[]): ParsedReview[] {
+  return raw.map((r, i) => {
+    const { name, date, verified } = parsePatientInfo(r.patient_info ?? r.date ?? '')
+    return {
+      id: `json-${i}`,
+      provider: r.provider,
+      comment: r.comment,
+      name,
+      date,
+      verified,
+      pending: false,
+      rating: 5,
+    }
+  })
+}
+
+function loadLocal(): ParsedReview[] {
+  if (typeof window === 'undefined') return []
+  try {
+    const raw = localStorage.getItem(LS_KEY)
+    return raw ? (JSON.parse(raw) as ParsedReview[]) : []
+  } catch {
+    return []
+  }
+}
+
+function saveLocal(reviews: ParsedReview[]) {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify(reviews))
+  } catch {
+    // storage unavailable — fail silently
+  }
+}
+
+// ─── Static parsed data (computed once at module level) ───────────────────
+
+const BASE_REVIEWS: ParsedReview[] = parseAllReviews(rawReviews as RawReview[])
+
+// ─── StarDisplay ─────────────────────────────────────────────────────────────
+
+function StarDisplay({ rating, size = 16 }: { rating: number; size?: number }) {
   return (
-    <div className="flex gap-1" aria-label={`${rating} out of 5 stars`}>
+    <div className="flex gap-0.5" aria-label={`${rating} out of 5 stars`}>
       {Array.from({ length: 5 }).map((_, i) => (
         <Star
           key={i}
-          size={18}
-          className={i < rating ? 'text-accent-500 fill-accent-500' : 'text-gray-200'}
+          size={size}
+          className={
+            i < rating
+              ? 'text-accent-500 fill-accent-500'
+              : 'text-gray-200 fill-gray-200'
+          }
           aria-hidden
         />
       ))}
@@ -73,224 +153,690 @@ function StarRating({ rating }: { rating: number }) {
   )
 }
 
-type TestimonialType = Omit<Testimonial, 'id' | 'created_at' | 'is_active' | 'display_order'> & {
-  id?: string
+// ─── StarInput (interactive) ─────────────────────────────────────────────────
+
+function StarInput({
+  value,
+  onChange,
+}: {
+  value: number
+  onChange: (v: number) => void
+}) {
+  const [hover, setHover] = useState(0)
+  return (
+    <div className="flex gap-1" role="group" aria-label="Choose star rating">
+      {[1, 2, 3, 4, 5].map((v) => (
+        <button
+          key={v}
+          type="button"
+          onClick={() => onChange(v)}
+          onMouseEnter={() => setHover(v)}
+          onMouseLeave={() => setHover(0)}
+          aria-label={`${v} star${v > 1 ? 's' : ''}`}
+          className="focus:outline-none focus:ring-2 focus:ring-accent-400 rounded transition-transform hover:scale-110"
+        >
+          <Star
+            size={30}
+            className={
+              (hover || value) >= v
+                ? 'text-accent-500 fill-accent-500'
+                : 'text-gray-300 fill-gray-300'
+            }
+          />
+        </button>
+      ))}
+    </div>
+  )
 }
 
-export default function Testimonials() {
-  const [testimonials, setTestimonials] = useState<TestimonialType[]>(PLACEHOLDER_TESTIMONIALS)
-  const [current, setCurrent] = useState(0)
-  const [isAutoPlaying, setIsAutoPlaying] = useState(true)
-  const [direction, setDirection] = useState<'left' | 'right'>('right')
-  const ref = useRef(null)
-  const inView = useInView(ref, { once: true, margin: '-80px' })
-  const intervalRef = useRef<NodeJS.Timeout>()
+// ─── ReviewCard ───────────────────────────────────────────────────────────────
 
-  useEffect(() => {
-    async function fetchTestimonials() {
-      try {
-        const { data, error } = await supabase
-          .from('testimonials')
-          .select('*')
-          .eq('is_active', true)
-          .order('display_order', { ascending: true })
-
-        if (error || !data || data.length === 0) {
-          setTestimonials(PLACEHOLDER_TESTIMONIALS)
-        } else {
-          setTestimonials(data)
-        }
-      } catch {
-        setTestimonials(PLACEHOLDER_TESTIMONIALS)
-      }
-    }
-
-    fetchTestimonials()
-  }, [])
-
-  const goTo = useCallback(
-    (index: number, dir: 'left' | 'right' = 'right') => {
-      setDirection(dir)
-      setCurrent((index + testimonials.length) % testimonials.length)
-    },
-    [testimonials.length]
-  )
-
-  const next = useCallback(() => goTo(current + 1, 'right'), [current, goTo])
-  const prev = useCallback(() => goTo(current - 1, 'left'), [current, goTo])
-
-  useEffect(() => {
-    if (!isAutoPlaying || testimonials.length === 0) return
-    intervalRef.current = setInterval(next, 5000)
-    return () => clearInterval(intervalRef.current)
-  }, [isAutoPlaying, next, testimonials.length])
-
-  const slideVariants = {
-    enter: (dir: string) => ({
-      x: dir === 'right' ? 60 : -60,
-      opacity: 0,
-    }),
-    center: { x: 0, opacity: 1 },
-    exit: (dir: string) => ({
-      x: dir === 'right' ? -60 : 60,
-      opacity: 0,
-    }),
-  }
-
-  if (testimonials.length === 0) return null
-
-  const active = testimonials[current]
+function ReviewCard({ review }: { review: ParsedReview }) {
+  const [expanded, setExpanded] = useState(false)
+  const isLong = review.comment.length > 220
+  const displayed =
+    isLong && !expanded
+      ? review.comment.slice(0, 220).trimEnd() + '…'
+      : review.comment
 
   return (
-    <section
-      id="testimonials"
-      className="py-24 bg-gradient-to-b from-white to-cream-light relative"
-      ref={ref}
-      aria-label="Patient testimonials"
-    >
-      {/* Background decorations */}
-      <div className="absolute top-10 left-10 w-72 h-72 bg-accent-400/5 rounded-full blur-3xl pointer-events-none" aria-hidden />
-      <div className="absolute bottom-10 right-10 w-72 h-72 bg-primary-600/5 rounded-full blur-3xl pointer-events-none" aria-hidden />
-
-      <div className="container-max px-4 md:px-8 relative z-10">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-14"
-        >
-          <h2 className="text-4xl md:text-5xl font-black text-primary-700 mb-4">
-            What Our Patients{' '}
-            <span
-              className="bg-gradient-to-r from-accent-500 to-accent-400 bg-clip-text text-transparent italic"
-              style={{ paddingTop: '0.05em', paddingBottom: '0.15em' }}
-            >
-              Are Saying
+    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow duration-200 p-5 flex flex-col h-full">
+      {/* Top row — avatar + name + badges */}
+      <div className="flex items-start justify-between gap-3 mb-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-600 to-primary-700 flex items-center justify-center text-white font-bold text-sm flex-shrink-0 select-none">
+            {initials(review.name)}
+          </div>
+          <div className="min-w-0">
+            <div className="font-semibold text-gray-900 text-sm leading-tight truncate">
+              {review.name}
+            </div>
+            <div className="text-xs text-primary-500 leading-tight mt-0.5 truncate">
+              {review.provider.replace(/^Dr\. /, '')}
+            </div>
+          </div>
+        </div>
+        <div className="flex flex-col items-end gap-1 flex-shrink-0">
+          {review.verified && (
+            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2 py-0.5">
+              <Check size={9} aria-hidden />
+              Verified
             </span>
-          </h2>
-          <p className="text-gray-600 text-lg max-w-xl mx-auto">
-            Real stories from real patients across New York City.
-          </p>
-        </motion.div>
+          )}
+          {review.pending && (
+            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5">
+              <Clock size={9} aria-hidden />
+              Pending Review
+            </span>
+          )}
+        </div>
+      </div>
 
-        {/* Carousel */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="max-w-3xl mx-auto"
-          onMouseEnter={() => setIsAutoPlaying(false)}
-          onMouseLeave={() => setIsAutoPlaying(true)}
-        >
-          <div className="relative bg-gradient-to-br from-primary-900 to-primary-700 rounded-3xl shadow-2xl p-10 md:p-14 overflow-hidden">
-            {/* Gold top line */}
-            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-accent-500 to-transparent" aria-hidden />
-            {/* Decorative blob */}
-            <div className="absolute -top-10 -right-10 w-40 h-40 bg-accent-400/10 rounded-full blur-2xl pointer-events-none" aria-hidden />
+      {/* Stars + date */}
+      <div className="flex items-center justify-between mb-3">
+        <StarDisplay rating={review.rating} />
+        {review.date && (
+          <span className="text-xs text-gray-400">{review.date}</span>
+        )}
+      </div>
 
-            {/* Quote icon */}
-            <Quote
-              size={56}
-              className="absolute top-6 right-8 text-white/10"
-              aria-hidden
-            />
+      {/* Comment */}
+      <p className="text-gray-700 text-sm leading-relaxed flex-1">
+        &ldquo;{displayed}&rdquo;
+        {isLong && (
+          <button
+            onClick={() => setExpanded((e) => !e)}
+            className="ml-1 text-primary-600 hover:text-accent-500 font-semibold text-xs transition-colors focus:outline-none focus:underline"
+          >
+            {expanded ? 'Show less' : 'Read more'}
+          </button>
+        )}
+      </p>
+    </div>
+  )
+}
 
-            <AnimatePresence mode="wait" custom={direction}>
-              <motion.div
-                key={current}
-                custom={direction}
-                variants={slideVariants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                transition={{ duration: 0.35, ease: 'easeInOut' }}
-                className="relative z-10"
-              >
-                {/* Stars */}
-                <div className="mb-5">
-                  <StarRating rating={active.rating} />
-                </div>
+// ─── LeaveReviewModal ─────────────────────────────────────────────────────────
 
-                {/* Review text */}
-                <blockquote className="text-xl text-white/90 leading-relaxed mb-8 italic">
-                  &ldquo;{active.review}&rdquo;
-                </blockquote>
+function LeaveReviewModal({
+  onClose,
+  onSubmit,
+}: {
+  onClose: () => void
+  onSubmit: (r: ParsedReview) => void
+}) {
+  const [rating, setRating] = useState(0)
+  const [name, setName] = useState('')
+  const [provider, setProvider] = useState(LEAVE_REVIEW_PROVIDERS[0])
+  const [experience, setExperience] = useState('')
+  const [comment, setComment] = useState('')
+  const [errors, setErrors] = useState<{ rating?: string; comment?: string }>({})
+  const [submitted, setSubmitted] = useState(false)
 
-                {/* Attribution */}
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-full bg-gradient-to-br from-accent-400 to-accent-500 flex items-center justify-center text-primary-900 font-bold text-sm flex-shrink-0">
-                    {getInitials(active.patient_name)}
-                  </div>
-                  <div>
-                    <div className="font-bold text-white">{active.patient_name}</div>
-                    <div className="text-sm text-accent-300">{active.service_type}</div>
-                  </div>
-                </div>
-              </motion.div>
-            </AnimatePresence>
+  const validate = () => {
+    const e: typeof errors = {}
+    if (!rating) e.rating = 'Please select a rating.'
+    if (!comment.trim()) e.comment = 'Please write your review.'
+    setErrors(e)
+    return Object.keys(e).length === 0
+  }
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!validate()) return
+    const now = new Date()
+    const dateStr = `${MONTH_NAMES[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`
+    const fullComment = experience.trim()
+      ? `${experience.trim()}\n\n${comment.trim()}`
+      : comment.trim()
+    onSubmit({
+      id: `local-${Date.now()}`,
+      provider: `Dr. ${provider}`,
+      comment: fullComment,
+      name: name.trim() || 'Anonymous',
+      date: dateStr,
+      verified: false,
+      pending: true,
+      rating,
+    })
+    setSubmitted(true)
+    setTimeout(onClose, 1800)
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center px-4 py-6"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Leave a Review"
+    >
+      {/* Backdrop */}
+      <div
+        className="absolute inset-0 bg-primary-900/60 backdrop-blur-sm"
+        onClick={onClose}
+        aria-hidden
+      />
+
+      <motion.div
+        initial={{ opacity: 0, scale: 0.96, y: 16 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.96, y: 16 }}
+        transition={{ duration: 0.2 }}
+        className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto"
+      >
+        <div className="p-6 md:p-8">
+          {/* Header */}
+          <div className="flex items-start justify-between mb-6">
+            <div>
+              <h3 className="text-xl font-bold text-primary-700">Leave a Review</h3>
+              <p className="text-sm text-gray-500 mt-0.5">
+                Share your experience with our team
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-9 h-9 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors flex-shrink-0 focus:outline-none focus:ring-2 focus:ring-primary-300"
+              aria-label="Close"
+            >
+              <X size={18} />
+            </button>
           </div>
 
-          {/* Controls */}
-          <div className="flex items-center justify-between mt-8">
-            <button
-              onClick={prev}
-              className="w-11 h-11 rounded-full border-2 border-primary-200 flex items-center justify-center text-primary-600 hover:border-accent-400 hover:text-accent-500 hover:bg-accent-50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-accent-400"
-              aria-label="Previous testimonial"
-            >
-              <ChevronLeft size={20} />
-            </button>
+          {submitted ? (
+            <div className="py-10 text-center">
+              <div className="w-16 h-16 rounded-full bg-emerald-100 flex items-center justify-center mx-auto mb-4">
+                <Check size={28} className="text-emerald-600" />
+              </div>
+              <p className="text-primary-700 font-bold text-lg">Thank you!</p>
+              <p className="text-gray-500 text-sm mt-1">
+                Your review has been submitted for review.
+              </p>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} noValidate className="space-y-5">
+              {/* Rating */}
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  Rating <span className="text-red-500">*</span>
+                </label>
+                <StarInput value={rating} onChange={setRating} />
+                {errors.rating && (
+                  <p className="text-red-500 text-xs mt-1">{errors.rating}</p>
+                )}
+              </div>
 
-            <div className="flex gap-2" role="tablist" aria-label="Testimonial navigation">
-              {testimonials.map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => goTo(i, i > current ? 'right' : 'left')}
-                  role="tab"
-                  aria-selected={i === current}
-                  aria-label={`Go to testimonial ${i + 1}`}
-                  className={`h-2 rounded-full transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-accent-400 ${
-                    i === current ? 'bg-accent-500 w-8' : 'bg-gray-300 w-2 hover:bg-accent-300'
-                  }`}
+              {/* Name */}
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                  Name{' '}
+                  <span className="text-gray-400 font-normal">(optional)</span>
+                </label>
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Leave blank to remain anonymous"
+                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400 transition"
                 />
-              ))}
+              </div>
+
+              {/* Provider */}
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                  Provider
+                </label>
+                <select
+                  value={provider}
+                  onChange={(e) => setProvider(e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400 transition bg-white"
+                >
+                  {LEAVE_REVIEW_PROVIDERS.map((p) => (
+                    <option key={p} value={p}>
+                      {p}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* General Experience */}
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                  General Experience{' '}
+                  <span className="text-gray-400 font-normal">(optional)</span>
+                </label>
+                <input
+                  type="text"
+                  value={experience}
+                  onChange={(e) => setExperience(e.target.value)}
+                  placeholder="e.g., Back pain, post-surgical rehab, sports injury…"
+                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400 transition"
+                />
+              </div>
+
+              {/* Review */}
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                  Review <span className="text-red-500">*</span>
+                </label>
+                <textarea
+                  value={comment}
+                  onChange={(e) => setComment(e.target.value)}
+                  placeholder="Tell us about your experience…"
+                  rows={4}
+                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400 transition resize-none"
+                />
+                {errors.comment && (
+                  <p className="text-red-500 text-xs mt-1">{errors.comment}</p>
+                )}
+              </div>
+
+              {/* Actions */}
+              <div className="flex gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="flex-1 px-4 py-2.5 rounded-xl border-2 border-gray-200 text-gray-600 font-semibold text-sm hover:border-gray-300 hover:bg-gray-50 transition focus:outline-none focus:ring-2 focus:ring-gray-300"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 px-4 py-2.5 rounded-xl bg-primary-600 text-white font-semibold text-sm hover:bg-primary-700 transition focus:outline-none focus:ring-2 focus:ring-primary-400"
+                >
+                  Submit
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      </motion.div>
+    </div>
+  )
+}
+
+// ─── ReviewsSection (main export — replaces old Testimonials) ─────────────────
+
+export default function Testimonials() {
+  const [search, setSearch] = useState('')
+  const [providerFilter, setProviderFilter] = useState('All Providers')
+  const [sort, setSort] = useState<SortOption>('relevant')
+  const [page, setPage] = useState(1)
+  const [showModal, setShowModal] = useState(false)
+  const [localReviews, setLocalReviews] = useState<ParsedReview[]>([])
+
+  useEffect(() => {
+    setLocalReviews(loadLocal())
+  }, [])
+
+  const allReviews = useMemo(
+    () => [...localReviews, ...BASE_REVIEWS],
+    [localReviews],
+  )
+
+  const providers = useMemo(() => {
+    const set = new Set(allReviews.map((r) => r.provider))
+    return ['All Providers', ...Array.from(set)]
+  }, [allReviews])
+
+  const summary = useMemo(() => {
+    const total = allReviews.length
+    const avg =
+      total > 0
+        ? (allReviews.reduce((s, r) => s + r.rating, 0) / total).toFixed(1)
+        : '5.0'
+    return { total, avg }
+  }, [allReviews])
+
+  const filtered = useMemo(() => {
+    let result = allReviews
+
+    if (providerFilter !== 'All Providers') {
+      result = result.filter((r) => r.provider === providerFilter)
+    }
+
+    if (search.trim()) {
+      const q = search.toLowerCase()
+      result = result.filter(
+        (r) =>
+          r.comment.toLowerCase().includes(q) ||
+          r.provider.toLowerCase().includes(q) ||
+          r.name.toLowerCase().includes(q),
+      )
+    }
+
+    switch (sort) {
+      case 'newest':
+        return [...result].sort(
+          (a, b) => toTimestamp(b.date) - toTimestamp(a.date),
+        )
+      case 'oldest':
+        return [...result].sort(
+          (a, b) => toTimestamp(a.date) - toTimestamp(b.date),
+        )
+      case 'highest':
+        return [...result].sort((a, b) => b.rating - a.rating)
+      case 'lowest':
+        return [...result].sort((a, b) => a.rating - b.rating)
+      default:
+        // relevant: pending (user-submitted) float to top, rest keep natural order
+        return [...result].sort(
+          (a, b) => (b.pending ? 1 : 0) - (a.pending ? 1 : 0),
+        )
+    }
+  }, [allReviews, providerFilter, search, sort])
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / REVIEWS_PER_PAGE))
+
+  const paginated = useMemo(() => {
+    const start = (page - 1) * REVIEWS_PER_PAGE
+    return filtered.slice(start, start + REVIEWS_PER_PAGE)
+  }, [filtered, page])
+
+  const handleSearch = useCallback((v: string) => {
+    setSearch(v)
+    setPage(1)
+  }, [])
+
+  const handleProvider = useCallback((v: string) => {
+    setProviderFilter(v)
+    setPage(1)
+  }, [])
+
+  const handleSort = useCallback((v: SortOption) => {
+    setSort(v)
+    setPage(1)
+  }, [])
+
+  const handleSubmitReview = useCallback(
+    (review: ParsedReview) => {
+      const updated = [review, ...localReviews]
+      setLocalReviews(updated)
+      saveLocal(updated)
+    },
+    [localReviews],
+  )
+
+  const pageNumbers: (number | null)[] = useMemo(() => {
+    if (totalPages <= 5) return Array.from({ length: totalPages }, (_, i) => i + 1)
+    if (page <= 3) return [1, 2, 3, 4, null, totalPages]
+    if (page >= totalPages - 2)
+      return [1, null, totalPages - 3, totalPages - 2, totalPages - 1, totalPages]
+    return [1, null, page - 1, page, page + 1, null, totalPages]
+  }, [page, totalPages])
+
+  const resultStart = filtered.length === 0 ? 0 : (page - 1) * REVIEWS_PER_PAGE + 1
+  const resultEnd = Math.min(page * REVIEWS_PER_PAGE, filtered.length)
+
+  return (
+    <>
+      <section
+        id="reviews"
+        className="py-24 bg-gradient-to-b from-white to-cream-light"
+        aria-label="Patient reviews"
+      >
+        {/* Background decorations */}
+        <div
+          className="absolute top-0 left-0 w-72 h-72 bg-accent-400/5 rounded-full blur-3xl pointer-events-none"
+          aria-hidden
+        />
+        <div
+          className="absolute bottom-0 right-0 w-72 h-72 bg-primary-600/5 rounded-full blur-3xl pointer-events-none"
+          aria-hidden
+        />
+
+        <div className="max-w-6xl mx-auto px-4 md:px-8 relative z-10">
+          {/* Section header */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="text-center mb-12"
+          >
+            <div className="inline-flex items-center gap-2 bg-primary-50 text-primary-600 rounded-full px-4 py-1.5 text-sm font-semibold mb-4">
+              <Star size={14} className="fill-accent-500 text-accent-500" aria-hidden />
+              Patient Reviews
+            </div>
+            <h2 className="text-4xl md:text-5xl font-black text-primary-700 mb-4">
+              What Our Patients{' '}
+              <span
+                className="bg-gradient-to-r from-accent-500 to-accent-400 bg-clip-text text-transparent italic"
+                style={{ paddingTop: '0.05em', paddingBottom: '0.15em' }}
+              >
+                Are Saying
+              </span>
+            </h2>
+            <p className="text-gray-600 text-lg max-w-xl mx-auto">
+              Real stories from real patients across New York City.
+            </p>
+          </motion.div>
+
+          {/* Summary card */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 md:p-8 mb-8"
+          >
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+              {/* Left: rating number + metric bars */}
+              <div className="flex flex-col sm:flex-row sm:items-center gap-6">
+                {/* Big number */}
+                <div className="text-center sm:text-left flex-shrink-0">
+                  <div className="text-5xl font-black text-primary-700 leading-none">
+                    {summary.avg}
+                  </div>
+                  <div className="flex justify-center sm:justify-start mt-2">
+                    <StarDisplay rating={5} size={20} />
+                  </div>
+                  <div className="text-xs text-gray-500 mt-1.5 font-medium">
+                    {summary.total} reviews
+                  </div>
+                </div>
+
+                <div className="hidden sm:block h-16 w-px bg-gray-100 flex-shrink-0" />
+
+                {/* Metric bars */}
+                <div className="flex flex-col gap-2.5">
+                  {[
+                    { label: 'Overall Rating', value: 5.0 },
+                    { label: 'Wait Time', value: 4.9 },
+                    { label: 'Bedside Manner', value: 5.0 },
+                  ].map(({ label, value }) => (
+                    <div key={label} className="flex items-center gap-3">
+                      <span className="text-sm text-gray-600 w-36 flex-shrink-0">
+                        {label}
+                      </span>
+                      <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden w-28 flex-shrink-0">
+                        <div
+                          className="h-full bg-accent-500 rounded-full"
+                          style={{ width: `${(value / 5) * 100}%` }}
+                        />
+                      </div>
+                      <span className="text-sm font-semibold text-primary-700">
+                        {value.toFixed(1)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Right: Leave a Review CTA */}
+              <button
+                onClick={() => setShowModal(true)}
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary-600 text-white rounded-xl font-semibold text-sm hover:bg-primary-700 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-400 flex-shrink-0 self-start md:self-center"
+              >
+                <MessageSquare size={16} aria-hidden />
+                Leave a Review
+              </button>
+            </div>
+          </motion.div>
+
+          {/* Toolbar: search + provider filter + sort */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.15 }}
+            className="flex flex-col sm:flex-row gap-3 mb-4"
+          >
+            {/* Search */}
+            <div className="relative flex-1">
+              <Search
+                size={15}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
+                aria-hidden
+              />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => handleSearch(e.target.value)}
+                placeholder="Search reviews, providers, names…"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400 transition bg-white"
+                aria-label="Search reviews"
+              />
             </div>
 
-            <button
-              onClick={next}
-              className="w-11 h-11 rounded-full border-2 border-primary-200 flex items-center justify-center text-primary-600 hover:border-accent-400 hover:text-accent-500 hover:bg-accent-50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-accent-400"
-              aria-label="Next testimonial"
-            >
-              <ChevronRight size={20} />
-            </button>
-          </div>
-        </motion.div>
+            {/* Provider filter */}
+            <div className="relative flex-shrink-0">
+              <Filter
+                size={13}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
+                aria-hidden
+              />
+              <select
+                value={providerFilter}
+                onChange={(e) => handleProvider(e.target.value)}
+                aria-label="Filter by provider"
+                className="w-full sm:w-auto pl-9 pr-8 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400 transition bg-white appearance-none cursor-pointer min-w-[190px]"
+              >
+                {providers.map((p) => (
+                  <option key={p} value={p}>
+                    {p}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-        {/* Review summary row */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.5 }}
-          className="mt-16 relative bg-gradient-to-r from-primary-900 via-primary-700 to-primary-900 rounded-3xl p-8 overflow-hidden"
-        >
-          <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-accent-500 to-transparent" aria-hidden />
-          <div className="grid sm:grid-cols-3 gap-6 relative z-10 text-center">
-            {[
-              { value: '4.9/5', label: 'Average Rating', sub: 'Based on 200+ reviews' },
-              { value: '98%', label: 'Would Recommend', sub: 'To friends and family' },
-              { value: '2,500+', label: 'Patients Helped', sub: 'Across Manhattan, Brooklyn & Queens' },
-            ].map(({ value, label, sub }) => (
-              <div key={label} className="flex flex-col items-center group cursor-default">
-                <div className="text-4xl font-black bg-gradient-to-br from-accent-400 to-accent-300 bg-clip-text text-transparent group-hover:scale-110 transition-transform inline-block">
-                  {value}
-                </div>
-                <div className="font-semibold text-white mt-1">{label}</div>
-                <div className="text-white/60 text-sm">{sub}</div>
-              </div>
-            ))}
-          </div>
-        </motion.div>
-      </div>
-    </section>
+            {/* Sort */}
+            <select
+              value={sort}
+              onChange={(e) => handleSort(e.target.value as SortOption)}
+              aria-label="Sort reviews"
+              className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400 transition bg-white appearance-none cursor-pointer min-w-[160px]"
+            >
+              <option value="relevant">Most Relevant</option>
+              <option value="newest">Newest</option>
+              <option value="oldest">Oldest</option>
+              <option value="highest">Highest Rating</option>
+              <option value="lowest">Lowest Rating</option>
+            </select>
+          </motion.div>
+
+          {/* Results count */}
+          <p className="text-sm text-gray-500 mb-5">
+            {filtered.length === 0
+              ? 'No reviews match your search.'
+              : `Showing ${resultStart}–${resultEnd} of ${filtered.length} review${filtered.length !== 1 ? 's' : ''}`}
+          </p>
+
+          {/* Review grid */}
+          {filtered.length === 0 ? (
+            <div className="py-16 text-center">
+              <p className="text-gray-400 text-lg">No reviews found.</p>
+              <button
+                onClick={() => {
+                  handleSearch('')
+                  handleProvider('All Providers')
+                }}
+                className="mt-4 text-sm text-primary-600 hover:text-accent-500 font-semibold transition-colors focus:outline-none focus:underline"
+              >
+                Clear filters
+              </button>
+            </div>
+          ) : (
+            <div className="grid md:grid-cols-2 gap-4 mb-8">
+              <AnimatePresence mode="popLayout">
+                {paginated.map((review, i) => (
+                  <motion.div
+                    key={review.id}
+                    layout
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.98 }}
+                    transition={{ duration: 0.18, delay: Math.min(i * 0.03, 0.18) }}
+                  >
+                    <ReviewCard review={review} />
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </div>
+          )}
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <nav
+              className="flex items-center justify-center gap-1.5"
+              aria-label="Review pages"
+            >
+              <button
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={page === 1}
+                aria-label="Previous page"
+                className="w-9 h-9 rounded-xl border border-gray-200 flex items-center justify-center text-gray-500 hover:border-primary-400 hover:text-primary-600 disabled:opacity-40 disabled:cursor-not-allowed transition focus:outline-none focus:ring-2 focus:ring-primary-300"
+              >
+                <ChevronLeft size={16} />
+              </button>
+
+              {pageNumbers.map((n, i) =>
+                n === null ? (
+                  <span
+                    key={`ellipsis-${i}`}
+                    className="px-1 text-gray-400 text-sm select-none"
+                  >
+                    …
+                  </span>
+                ) : (
+                  <button
+                    key={n}
+                    onClick={() => setPage(n as number)}
+                    aria-label={`Page ${n}`}
+                    aria-current={page === n ? 'page' : undefined}
+                    className={`w-9 h-9 rounded-xl text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-primary-300 ${
+                      page === n
+                        ? 'bg-primary-600 text-white border border-primary-600'
+                        : 'border border-gray-200 text-gray-600 hover:border-primary-400 hover:text-primary-600'
+                    }`}
+                  >
+                    {n}
+                  </button>
+                ),
+              )}
+
+              <button
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                disabled={page === totalPages}
+                aria-label="Next page"
+                className="w-9 h-9 rounded-xl border border-gray-200 flex items-center justify-center text-gray-500 hover:border-primary-400 hover:text-primary-600 disabled:opacity-40 disabled:cursor-not-allowed transition focus:outline-none focus:ring-2 focus:ring-primary-300"
+              >
+                <ChevronRight size={16} />
+              </button>
+            </nav>
+          )}
+        </div>
+      </section>
+
+      {/* Leave a Review modal */}
+      <AnimatePresence>
+        {showModal && (
+          <LeaveReviewModal
+            onClose={() => setShowModal(false)}
+            onSubmit={handleSubmitReview}
+          />
+        )}
+      </AnimatePresence>
+    </>
   )
 }
