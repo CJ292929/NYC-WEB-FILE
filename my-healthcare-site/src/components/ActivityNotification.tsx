@@ -35,7 +35,6 @@ export default function ActivityNotification() {
   const nextItem = useCallback((): BookingActivity => {
     if (queueRef.current.length === 0) {
       let pool = shuffled(sampleBookingActivity)
-      // avoid same item at wrap boundary
       if (pool[0].id === lastIdRef.current && pool.length > 1) {
         pool = [...pool.slice(1), pool[0]]
       }
@@ -46,7 +45,6 @@ export default function ActivityNotification() {
 
   const showNext = useCallback(() => {
     let item = nextItem()
-    // never consecutive duplicate
     if (item.id === lastIdRef.current) {
       const swap = nextItem()
       queueRef.current.unshift(item)
@@ -56,16 +54,13 @@ export default function ActivityNotification() {
     setCurrent(item)
     setVisible(true)
 
-    // hide after VISIBLE_MS
     addTimer(() => {
       setVisible(false)
-      // after exit animation, show next immediately
       addTimer(showNext, ANIM_MS)
     }, VISIBLE_MS)
   }, [nextItem])
 
   useEffect(() => {
-    // small initial delay so it doesn't flash on first paint
     const init = setTimeout(showNext, 1_500)
     return () => {
       clearTimeout(init)
@@ -81,25 +76,25 @@ export default function ActivityNotification() {
     <div
       aria-live="polite"
       aria-atomic="true"
+      className="activity-notification"
       style={{
         position: 'fixed',
-        bottom: 'var(--notif-bottom, 24px)',
-        left: 'var(--notif-left, 24px)',
-        width: 'var(--notif-width, 320px)',
+        bottom: 24,
+        left: 24,
+        width: 272,
         zIndex: 9000,
         pointerEvents: visible ? 'auto' : 'none',
         opacity: visible ? 1 : 0,
         transform: visible ? 'translateY(0)' : 'translateY(10px)',
         transition: `opacity ${ANIM_MS}ms ease, transform ${ANIM_MS}ms ease`,
       }}
-      className="activity-notification"
     >
       <style>{`
         @media (max-width: 639px) {
           .activity-notification {
-            --notif-bottom: 16px !important;
-            --notif-left: 16px !important;
-            --notif-width: 90vw !important;
+            bottom: 16px !important;
+            left: 16px !important;
+            width: min(90vw, 280px) !important;
           }
         }
         @media (prefers-reduced-motion: reduce) {
@@ -113,12 +108,12 @@ export default function ActivityNotification() {
       <div
         style={{
           background: '#fff',
-          borderRadius: '12px',
-          boxShadow: '0 4px 24px rgba(10,31,68,0.13), 0 1px 4px rgba(10,31,68,0.07)',
-          padding: '14px 16px',
+          borderRadius: '10px',
+          boxShadow: '0 3px 16px rgba(10,31,68,0.11), 0 1px 3px rgba(10,31,68,0.06)',
+          padding: '10px 12px',
           display: 'flex',
           alignItems: 'flex-start',
-          gap: '12px',
+          gap: '10px',
           border: '1px solid rgba(10,31,68,0.07)',
         }}
       >
@@ -126,15 +121,15 @@ export default function ActivityNotification() {
         <div
           aria-hidden="true"
           style={{
-            width: 44,
-            height: 44,
+            width: 36,
+            height: 36,
             borderRadius: '50%',
-            background: current.avatarColor || '#0A1F44',
+            background: '#0F3D91',
             color: '#fff',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            fontSize: 15,
+            fontSize: 13,
             fontWeight: 700,
             flexShrink: 0,
             letterSpacing: '0.02em',
@@ -150,14 +145,14 @@ export default function ActivityNotification() {
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: 5,
-              marginBottom: 4,
+              gap: 4,
+              marginBottom: 2,
             }}
           >
             <span
               style={{
-                width: 8,
-                height: 8,
+                width: 7,
+                height: 7,
                 borderRadius: '50%',
                 background: '#22C55E',
                 flexShrink: 0,
@@ -166,7 +161,7 @@ export default function ActivityNotification() {
             />
             <span
               style={{
-                fontSize: 11,
+                fontSize: 10,
                 fontWeight: 600,
                 color: '#16A34A',
                 textTransform: 'uppercase',
@@ -182,7 +177,7 @@ export default function ActivityNotification() {
             style={{
               margin: 0,
               fontSize: 14,
-              fontWeight: 700,
+              fontWeight: 600,
               color: '#0A1F44',
               lineHeight: 1.3,
             }}
@@ -191,6 +186,7 @@ export default function ActivityNotification() {
             <span
               style={{
                 fontWeight: 400,
+                fontSize: 12,
                 color: '#6B7280',
                 marginLeft: 4,
               }}
@@ -202,8 +198,8 @@ export default function ActivityNotification() {
           {/* Service */}
           <p
             style={{
-              margin: '3px 0 4px',
-              fontSize: 13,
+              margin: '2px 0 3px',
+              fontSize: 12,
               color: '#374151',
               lineHeight: 1.4,
               overflow: 'hidden',
@@ -211,7 +207,7 @@ export default function ActivityNotification() {
               whiteSpace: 'nowrap',
             }}
           >
-            Booked a{' '}
+            Booked{' '}
             <span style={{ fontWeight: 600, color: '#0A1F44' }}>
               {current.service}
             </span>
@@ -221,7 +217,7 @@ export default function ActivityNotification() {
           <p
             style={{
               margin: 0,
-              fontSize: 12,
+              fontSize: 11,
               color: '#9CA3AF',
             }}
           >
