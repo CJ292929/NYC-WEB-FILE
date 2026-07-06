@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Calendar } from 'lucide-react'
 import BookingModal from './BookingModal'
+import { trackLead } from '@/lib/metaPixel'
 
 type Variant = 'primary' | 'outline' | 'white'
 type Size = 'sm' | 'md' | 'lg'
@@ -49,7 +50,7 @@ export default function BookNowButton({
   return (
     <>
       <button
-        onClick={() => setIsModalOpen(true)}
+        onClick={() => { trackLead(); setIsModalOpen(true) }}
         className={`inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-all duration-300 cursor-pointer ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
         aria-label={buttonText}
       >

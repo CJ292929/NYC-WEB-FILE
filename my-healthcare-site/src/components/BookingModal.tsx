@@ -16,6 +16,7 @@ import {
 import toast from 'react-hot-toast'
 import type { BookingFormData } from '@/types/booking'
 import { InsuranceCombobox } from '@/components/InsuranceCombobox'
+import { trackCompleteRegistration } from '@/lib/metaPixel'
 
 // ─── Zod schema — mirrors BookingForm.tsx ────────────────────────────────────
 
@@ -112,6 +113,7 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
       const json = await res.json()
       if (json.success) {
         toast.success('Booking received!', { duration: 4000, icon: '✓' })
+        trackCompleteRegistration()
         setReference(json.reference)
         setIsSuccess(true)
       } else {

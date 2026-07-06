@@ -8,6 +8,7 @@ import { Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { BookingFormData } from '@/types/booking'
 import { InsuranceCombobox } from '@/components/InsuranceCombobox'
+import { trackCompleteRegistration } from '@/lib/metaPixel'
 
 const schema = z.object({
   fullName: z.string().min(2, 'Full name must be at least 2 characters').max(100),
@@ -70,6 +71,7 @@ export default function BookingForm({ onSuccess }: BookingFormProps) {
 
       if (json.success) {
         toast.success('Your booking has been received!', { duration: 4000, icon: '✓' })
+        trackCompleteRegistration()
         reset()
         onSuccess(json.reference)
       } else {
