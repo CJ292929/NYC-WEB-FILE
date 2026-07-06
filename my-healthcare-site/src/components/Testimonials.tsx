@@ -15,17 +15,10 @@ import {
   Filter,
 } from 'lucide-react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import rawReviews from '@/data/final_reviews.json'
 import { THERAPISTS } from '@/data/therapists'
+import type { ReviewSource } from '@/types/review'
 
 // ─── Types ──────────────────────────────────────────────────────────────────
-
-interface RawReview {
-  provider: string
-  comment: string
-  patient_info?: string
-  date?: string
-}
 
 interface ParsedReview {
   id: string
@@ -36,6 +29,7 @@ interface ParsedReview {
   verified: boolean
   pending: boolean
   rating: number
+  source?: ReviewSource
 }
 
 type SortOption = 'relevant' | 'newest' | 'oldest' | 'highest' | 'lowest'
@@ -43,16 +37,11 @@ type SortOption = 'relevant' | 'newest' | 'oldest' | 'highest' | 'lowest'
 // ─── Constants ───────────────────────────────────────────────────────────────
 
 const REVIEWS_PER_PAGE = 10
-const LS_KEY = 'nyc_home_rehab_user_reviews'
 
-// Derived from THERAPISTS — auto-updates when a therapist is added.
-// Used in the modal dropdown; submit logic prepends "Dr." to build the stored provider name.
 const LEAVE_REVIEW_PROVIDERS = [...THERAPISTS]
   .sort((a, b) => a.displayOrder - b.displayOrder)
   .map((t) => `${t.name}, ${t.credentials}`)
 
-// Filter dropdown options — always shows every therapist regardless of review count.
-// Format matches the stored provider field: "Dr. {name}, {credentials}".
 const FILTER_PROVIDERS = [
   'All Providers',
   ...[...THERAPISTS]
@@ -78,21 +67,6 @@ const INPUT_CLS =
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-function parsePatientInfo(raw: string): { name: string; date: string; verified: boolean } {
-  const verified = raw.includes('Verified patient')
-  const initialsHidden = raw.includes('Initials hidden')
-  const dateMatch = raw.match(/([A-Z][a-z]+ \d+, \d{4})/)
-  const date = dateMatch ? dateMatch[1] : ''
-  let name = raw
-    .replace(date, '')
-    .replace('Verified patient', '')
-    .replace('Initials hidden', '')
-    .replace(/\.$/, '')
-    .trim()
-  if (!name || initialsHidden) name = 'Anonymous'
-  return { name, date, verified }
-}
-
 function toTimestamp(dateStr: string): number {
   if (!dateStr) return 0
   const m = dateStr.match(/([A-Z][a-z]+) (\d+), (\d{4})/)
@@ -109,44 +83,6 @@ function initials(name: string): string {
     .toUpperCase()
     .slice(0, 2)
 }
-
-function parseAllReviews(raw: RawReview[]): ParsedReview[] {
-  return raw.map((r, i) => {
-    const { name, date, verified } = parsePatientInfo(r.patient_info ?? r.date ?? '')
-    return {
-      id: `json-${i}`,
-      provider: r.provider,
-      comment: r.comment,
-      name,
-      date,
-      verified,
-      pending: false,
-      rating: 5,
-    }
-  })
-}
-
-function loadLocal(): ParsedReview[] {
-  if (typeof window === 'undefined') return []
-  try {
-    const raw = localStorage.getItem(LS_KEY)
-    return raw ? (JSON.parse(raw) as ParsedReview[]) : []
-  } catch {
-    return []
-  }
-}
-
-function saveLocal(reviews: ParsedReview[]) {
-  try {
-    localStorage.setItem(LS_KEY, JSON.stringify(reviews))
-  } catch {
-    // storage unavailable — fail silently
-  }
-}
-
-// ─── Static parsed data (computed once at module level) ───────────────────
-
-const BASE_REVIEWS: ParsedReview[] = parseAllReviews(rawReviews as RawReview[])
 
 // ─── StarDisplay ─────────────────────────────────────────────────────────────
 
@@ -332,15 +268,16 @@ function LeaveReviewModal({
   onSubmit,
 }: {
   onClose: () => void
-  onSubmit: (r: ParsedReview) => void
+  onSubmit: (r: ParsedReview) => Promise<void>
 }) {
   const [rating, setRating] = useState(0)
   const [name, setName] = useState('')
   const [provider, setProvider] = useState(LEAVE_REVIEW_PROVIDERS[0])
   const [experience, setExperience] = useState('')
   const [comment, setComment] = useState('')
-  const [errors, setErrors] = useState<{ rating?: string; comment?: string }>({})
+  const [errors, setErrors] = useState<{ rating?: string; comment?: string; submit?: string }>({})
   const [submitted, setSubmitted] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
 
   const validate = () => {
     const e: typeof errors = {}
@@ -350,15 +287,17 @@ function LeaveReviewModal({
     return Object.keys(e).length === 0
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!validate()) return
+    if (!validate() || submitting) return
+
     const now = new Date()
     const dateStr = `${MONTH_NAMES[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`
     const fullComment = experience.trim()
       ? `${experience.trim()}\n\n${comment.trim()}`
       : comment.trim()
-    onSubmit({
+
+    const review: ParsedReview = {
       id: `local-${Date.now()}`,
       provider: `Dr. ${provider}`,
       comment: fullComment,
@@ -367,9 +306,19 @@ function LeaveReviewModal({
       verified: false,
       pending: true,
       rating,
-    })
-    setSubmitted(true)
-    setTimeout(onClose, 1800)
+      source: 'website',
+    }
+
+    setSubmitting(true)
+    try {
+      await onSubmit(review)
+      setSubmitted(true)
+      setTimeout(onClose, 1800)
+    } catch {
+      setErrors({ submit: 'Failed to submit. Please try again.' })
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -500,6 +449,10 @@ function LeaveReviewModal({
                   <p className="text-red-500 text-xs mt-1.5">{errors.comment}</p>
                 )}
               </div>
+
+              {errors.submit && (
+                <p className="text-red-500 text-xs">{errors.submit}</p>
+              )}
             </form>
           )}
         </div>
@@ -510,16 +463,18 @@ function LeaveReviewModal({
             <button
               type="button"
               onClick={onClose}
-              className="w-full sm:w-auto px-6 py-3 rounded-xl border-2 border-gray-200 text-gray-600 font-semibold text-sm hover:border-gray-300 hover:bg-gray-50 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-gray-300"
+              disabled={submitting}
+              className="w-full sm:w-auto px-6 py-3 rounded-xl border-2 border-gray-200 text-gray-600 font-semibold text-sm hover:border-gray-300 hover:bg-gray-50 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-gray-300 disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               form="review-form"
-              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-primary-600 text-white font-semibold text-sm hover:bg-primary-700 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary-400"
+              disabled={submitting}
+              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-primary-600 text-white font-semibold text-sm hover:bg-primary-700 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary-400 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Submit Review
+              {submitting ? 'Submitting…' : 'Submit Review'}
             </button>
           </div>
         )}
@@ -595,33 +550,36 @@ function ProviderSelect({
 // ─── ReviewsSection (main export — replaces old Testimonials) ─────────────────
 
 export default function Testimonials() {
+  const [reviews, setReviews] = useState<ParsedReview[]>([])
+  const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [providerFilter, setProviderFilter] = useState('All Providers')
   const [sort, setSort] = useState<SortOption>('relevant')
   const [page, setPage] = useState(1)
   const [showModal, setShowModal] = useState(false)
-  const [localReviews, setLocalReviews] = useState<ParsedReview[]>([])
 
+  // Fetch reviews from Supabase via API route on mount
   useEffect(() => {
-    setLocalReviews(loadLocal())
+    fetch('/api/reviews')
+      .then((r) => r.json())
+      .then((json) => {
+        if (json.success) setReviews(json.reviews ?? [])
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false))
   }, [])
 
-  const allReviews = useMemo(
-    () => [...localReviews, ...BASE_REVIEWS],
-    [localReviews],
-  )
-
   const summary = useMemo(() => {
-    const total = allReviews.length
+    const total = reviews.length
     const avg =
       total > 0
-        ? (allReviews.reduce((s, r) => s + r.rating, 0) / total).toFixed(1)
+        ? (reviews.reduce((s, r) => s + r.rating, 0) / total).toFixed(1)
         : '5.0'
     return { total, avg }
-  }, [allReviews])
+  }, [reviews])
 
   const filtered = useMemo(() => {
-    let result = allReviews
+    let result = reviews
 
     if (providerFilter !== 'All Providers') {
       result = result.filter((r) => r.provider === providerFilter)
@@ -651,12 +609,12 @@ export default function Testimonials() {
       case 'lowest':
         return [...result].sort((a, b) => a.rating - b.rating)
       default:
-        // relevant: pending (user-submitted) float to top, rest keep natural order
+        // relevant: pending (just submitted) float to top
         return [...result].sort(
           (a, b) => (b.pending ? 1 : 0) - (a.pending ? 1 : 0),
         )
     }
-  }, [allReviews, providerFilter, search, sort])
+  }, [reviews, providerFilter, search, sort])
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / REVIEWS_PER_PAGE))
 
@@ -680,14 +638,25 @@ export default function Testimonials() {
     setPage(1)
   }, [])
 
-  const handleSubmitReview = useCallback(
-    (review: ParsedReview) => {
-      const updated = [review, ...localReviews]
-      setLocalReviews(updated)
-      saveLocal(updated)
-    },
-    [localReviews],
-  )
+  const handleSubmitReview = useCallback(async (review: ParsedReview) => {
+    const res = await fetch('/api/reviews', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        rating:   review.rating,
+        name:     review.name === 'Anonymous' ? undefined : review.name,
+        provider: review.provider,
+        comment:  review.comment,
+      }),
+    })
+    const json = await res.json()
+    if (!json.success) throw new Error(json.message || 'Failed to submit review')
+    // Optimistic: show the new review at the top with pending badge
+    setReviews((prev) => [
+      { ...review, id: json.review?.id ?? review.id, source: 'website' as const },
+      ...prev,
+    ])
+  }, [])
 
   const pageNumbers: (number | null)[] = useMemo(() => {
     if (totalPages <= 5) return Array.from({ length: totalPages }, (_, i) => i + 1)
@@ -806,7 +775,7 @@ export default function Testimonials() {
             </div>
           </motion.div>
 
-          {/* Toolbar: search + provider filter + sort */}
+          {/* Toolbar: search + provider filter + [source filter] + sort */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -856,14 +825,21 @@ export default function Testimonials() {
           </motion.div>
 
           {/* Results count */}
-          <p className="text-sm text-gray-500 mb-5">
-            {filtered.length === 0
-              ? 'No reviews match your search.'
-              : `Showing ${resultStart}–${resultEnd} of ${filtered.length} review${filtered.length !== 1 ? 's' : ''}`}
-          </p>
+          {!loading && (
+            <p className="text-sm text-gray-500 mb-5">
+              {filtered.length === 0
+                ? 'No reviews match your search.'
+                : `Showing ${resultStart}–${resultEnd} of ${filtered.length} review${filtered.length !== 1 ? 's' : ''}`}
+            </p>
+          )}
 
-          {/* Review grid */}
-          {filtered.length === 0 ? (
+          {/* Loading skeleton */}
+          {loading ? (
+            <div className="py-16 text-center">
+              <div className="w-8 h-8 border-2 border-primary-600 border-t-transparent rounded-full animate-spin mx-auto" />
+              <p className="text-gray-500 text-sm mt-3">Loading reviews…</p>
+            </div>
+          ) : filtered.length === 0 ? (
             <div className="py-16 text-center">
               <p className="text-gray-400 text-lg">No reviews found.</p>
               <button
@@ -896,7 +872,7 @@ export default function Testimonials() {
           )}
 
           {/* Pagination */}
-          {totalPages > 1 && (
+          {!loading && totalPages > 1 && (
             <nav
               className="flex items-center justify-center gap-1.5"
               aria-label="Review pages"
