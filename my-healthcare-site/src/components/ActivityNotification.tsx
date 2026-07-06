@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { CalendarCheck } from 'lucide-react'
+import { CheckCircle } from 'lucide-react'
 import { sampleBookingActivity, BookingActivity } from '@/data/sampleBookingActivity'
 
 const VISIBLE_MS = 10_000
@@ -79,14 +79,14 @@ export default function ActivityNotification() {
           bottom: 24px;
           left: 24px;
           z-index: 9000;
-          width: 248px;
+          width: 242px;
         }
         .an-card {
-          background: linear-gradient(135deg, #7A5A00 0%, #A67C00 100%);
+          background: linear-gradient(135deg, #8A6A00 0%, #B8860B 100%);
           border: 1px solid rgba(255,255,255,0.12);
           border-radius: 18px;
-          box-shadow: 0 12px 30px rgba(122,90,0,0.35), 0 2px 6px rgba(122,90,0,0.20);
-          padding: 12px 14px;
+          box-shadow: 0 12px 30px rgba(138,106,0,0.30), 0 2px 6px rgba(138,106,0,0.18);
+          padding: 13px 15px;
           display: flex;
           align-items: center;
           gap: 12px;
@@ -96,16 +96,16 @@ export default function ActivityNotification() {
         }
         .an-card:hover {
           transform: translateY(-2px) scale(1.02);
-          box-shadow: 0 18px 36px rgba(122,90,0,0.42), 0 4px 10px rgba(122,90,0,0.25);
+          box-shadow: 0 18px 36px rgba(138,106,0,0.38), 0 4px 10px rgba(138,106,0,0.22);
         }
         @media (max-width: 639px) {
           .an-root {
             bottom: 16px;
             left: 16px;
-            width: min(88vw, 250px);
+            width: min(85vw, 240px);
           }
           .an-card {
-            padding: 10px 12px;
+            padding: 11px 13px;
             gap: 10px;
           }
         }
@@ -131,14 +131,14 @@ export default function ActivityNotification() {
       >
         <div className="an-card">
 
-          {/* CalendarCheck icon circle */}
+          {/* ✓ icon circle */}
           <div
             aria-hidden="true"
             style={{
               width: 34,
               height: 34,
               borderRadius: '50%',
-              background: 'rgba(255,255,255,0.15)',
+              background: 'rgba(255,255,255,0.18)',
               color: '#fff',
               display: 'flex',
               alignItems: 'center',
@@ -146,22 +146,34 @@ export default function ActivityNotification() {
               flexShrink: 0,
             }}
           >
-            <CalendarCheck size={16} strokeWidth={2.1} />
+            <CheckCircle size={17} strokeWidth={2} />
           </div>
 
-          {/* Text */}
+          {/* Name · status · time */}
           <div style={{ flex: 1, minWidth: 0 }}>
             <p style={{
               margin: 0,
-              fontSize: 14,
+              fontSize: 15,
               fontWeight: 700,
               color: '#FFFFFF',
-              lineHeight: 1.25,
+              lineHeight: 1.2,
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+            }}>
+              {current.firstName} {current.lastInitial}.
+            </p>
+            <p style={{
+              margin: '2px 0 0',
+              fontSize: 12,
+              fontWeight: 600,
+              color: '#FFFFFF',
+              lineHeight: 1.2,
             }}>
               Successfully Booked
             </p>
             <p style={{
-              margin: '3px 0 0',
+              margin: '2px 0 0',
               fontSize: 11,
               color: 'rgba(255,255,255,0.75)',
               lineHeight: 1.2,
