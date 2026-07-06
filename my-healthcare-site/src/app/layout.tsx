@@ -6,6 +6,7 @@ import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import ChatBot from '@/components/chatbot/ChatBot'
 import MetaPixelEvents from '@/components/MetaPixelEvents'
+import ActivityNotification from '@/components/ActivityNotification'
 import './globals.css'
 
 const inter = Inter({
@@ -218,6 +219,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           />
         </noscript>
         <MetaPixelEvents />
+        <ActivityNotification />
         <Toaster
           position="top-right"
           toastOptions={{
