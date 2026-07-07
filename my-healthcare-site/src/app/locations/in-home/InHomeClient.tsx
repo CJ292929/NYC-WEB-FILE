@@ -189,8 +189,7 @@ export default function InHomeClient() {
               Service Areas Across <span className="text-gradient">NYC</span>
             </h2>
             <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              We serve patients throughout New York City. Don\'t see your neighborhood? Give us a
-              call — we may still be able to reach you.
+              We serve patients throughout New York City. Give us a call — we may still be able to reach you.
             </p>
           </motion.div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">

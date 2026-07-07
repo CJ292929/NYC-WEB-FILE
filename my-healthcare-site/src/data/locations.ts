@@ -107,22 +107,21 @@ export const IN_HOME_SERVICE_AREAS = [
   {
     borough: 'Manhattan',
     neighborhoods: [
-      'Midtown', 'Upper East Side', 'Upper West Side', 'Harlem', 'Washington Heights',
+      'Midtown', 'Upper East Side', 'Upper West Side',
       'Chelsea', 'Greenwich Village', 'Lower East Side', 'Financial District', 'Tribeca',
     ],
   },
   {
     borough: 'Brooklyn',
     neighborhoods: [
-      'Park Slope', 'Bay Ridge', 'Flatbush', 'Williamsburg', 'Bushwick',
-      'Crown Heights', 'Sunset Park', 'Bensonhurst', 'Sheepshead Bay', 'Canarsie',
+      'Williamsburg',
     ],
   },
   {
     borough: 'Queens',
     neighborhoods: [
       'Astoria', 'Long Island City', 'Woodside', 'Jackson Heights', 'Flushing',
-      'Jamaica', 'Forest Hills', 'Sunnyside', 'Rego Park', 'Howard Beach',
+      'Jamaica', 'Forest Hills', 'Sunnyside', 'Rego Park',
     ],
   },
 ]
