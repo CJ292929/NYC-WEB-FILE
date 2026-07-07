@@ -490,6 +490,37 @@ function MobileLocationsItems({ onClose }: { onClose: () => void }) {
           )}
         </AnimatePresence>
       </div>
+
+      {/* Brooklyn */}
+      <div>
+        <button
+          type="button"
+          onClick={() => toggle('brooklyn')}
+          className={boroughBtnCls}
+          aria-expanded={expanded === 'brooklyn'}
+        >
+          Brooklyn
+          <ChevronDown
+            size={14}
+            className={`transition-transform duration-200 ${expanded === 'brooklyn' ? 'rotate-180' : ''}`}
+          />
+        </button>
+        <AnimatePresence>
+          {expanded === 'brooklyn' && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="overflow-hidden"
+            >
+              <Link href="/locations/brooklyn" onClick={onClose} className={subLinkCls}>
+                In-Home Physical Therapy
+              </Link>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </>
   )
 }

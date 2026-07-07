@@ -96,6 +96,13 @@ export const locationsMegaMenu: MegaMenuConfig = {
         { title: 'Astoria / Long Island City', href: '/locations/clinics' },
       ],
     },
+    {
+      title: 'BROOKLYN',
+      icon: MapPin,
+      items: [
+        { title: 'In-Home Physical Therapy', href: '/locations/brooklyn' },
+      ],
+    },
   ],
 }
 
