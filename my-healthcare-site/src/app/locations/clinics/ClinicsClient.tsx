@@ -62,7 +62,7 @@ export default function ClinicsClient() {
       <PageHero
         badge="LOCATIONS"
         heading="Our Clinic Locations"
-        description="Serving Manhattan, Queens, and Brooklyn — through outpatient clinics and in-home physical therapy."
+        description="Serving Manhattan, Queens, and Brooklyn through outpatient clinics and in-home physical therapy. Don't see your area? Give us a call—we may still be able to serve your location."
       />
 
       {/* Cards */}
