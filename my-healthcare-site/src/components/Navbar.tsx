@@ -36,6 +36,7 @@ const SERVICE_ITEMS: MobileItem[] = [
   { label: 'Home Physical Therapy',     href: '/services/home-based-physical-therapy' },
   { label: 'Neurological Rehab',        href: '/services/neurological-rehabilitation' },
   { label: 'Post-Surgical Rehab',       href: '/services/post-surgical-rehabilitation' },
+  { label: 'Pelvic Floor Therapy',      href: '/services/pelvic-floor-therapy' },
   { label: 'Balance & Fall Prevention', href: '/services/balance-fall-prevention-training' },
 ]
 

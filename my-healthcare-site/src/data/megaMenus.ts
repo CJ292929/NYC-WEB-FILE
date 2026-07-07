@@ -60,6 +60,7 @@ export const servicesMegaMenu: MegaMenuConfig = {
         { title: 'Home Physical Therapy',     href: '/services/home-based-physical-therapy' },
         { title: 'Neurological Rehab',        href: '/services/neurological-rehabilitation' },
         { title: 'Post-Surgical Rehab',       href: '/services/post-surgical-rehabilitation' },
+        { title: 'Pelvic Floor Therapy',      href: '/services/pelvic-floor-therapy' },
         { title: 'Balance & Fall Prevention', href: '/services/balance-fall-prevention-training' },
       ],
     },

@@ -24,6 +24,8 @@ export interface Service {
   duration: string
   faqs: ServiceFAQ[]
   relatedServices: string[]
+  /** When set, renders a prominent location-restriction notice on the service page. */
+  clinicNote?: string
 }
 
 export const SERVICES: Service[] = [
@@ -259,6 +261,68 @@ export const SERVICES: Service[] = [
       'therapeutic-exercise-programs',
       'manual-therapy',
       'pain-management-therapy',
+    ],
+  },
+
+  {
+    slug: 'pelvic-floor-therapy',
+    name: 'Pelvic Floor Therapy',
+    category: 'Specialized Treatments',
+    image: '/images/services/pelvic-floor-vitality.jpeg',
+    clinicNote:
+      'Pelvic Floor Therapy is available exclusively at our Midtown Manhattan clinic (25 W 45th St, Suite 507). It is not offered at our Woodside or Astoria / Long Island City locations, or through Brooklyn in-home services.',
+    shortDescription:
+      'Specialized therapy to improve pelvic health, reduce pain, restore bladder and bowel function, strengthen pelvic floor muscles, and support recovery before and after pregnancy or surgery.',
+    fullDescription: [
+      'Pelvic Floor Therapy at NYC Home Rehab helps patients improve pelvic health, reduce pain, restore bladder and bowel function, strengthen pelvic floor muscles, and support recovery before and after pregnancy or surgery. Our specialized therapists provide personalized treatment plans in a comfortable and professional environment.',
+      'Pelvic floor dysfunction can present as urinary or fecal incontinence, pelvic pain, painful intercourse, prolapse symptoms, or difficulty with bowel movements. These conditions are common yet frequently undertreated — pelvic floor physical therapy offers a highly effective, non-surgical solution backed by strong clinical evidence.',
+      'Treatment includes a thorough internal and external assessment, manual therapy, biofeedback training, progressive therapeutic exercises, and patient education. Every treatment plan is fully individualized to your unique condition, goals, and comfort level. Sessions are conducted in a private, professional setting at our Midtown Manhattan clinic.',
+    ],
+    benefits: [
+      'Reduces or eliminates urinary and fecal incontinence',
+      'Relieves chronic pelvic pain and pressure',
+      'Supports pre- and postnatal recovery',
+      'Improves sexual function and reduces painful intercourse',
+      'Strengthens and coordinates pelvic floor muscles',
+      'Addresses symptoms of pelvic organ prolapse',
+      'Non-surgical, drug-free approach to pelvic health',
+    ],
+    whoIsItFor: [
+      'Women recovering from childbirth (vaginal or C-section)',
+      'Individuals experiencing urinary or fecal incontinence',
+      'Patients with chronic pelvic pain or endometriosis',
+      'Those preparing for or recovering from pelvic surgery',
+      'Men post-prostatectomy managing incontinence',
+      'Women experiencing painful intercourse',
+      'Athletes with pelvic floor dysfunction',
+    ],
+    duration: '45–60 minutes',
+    faqs: [
+      {
+        question: 'Is pelvic floor therapy uncomfortable?',
+        answer:
+          'Your therapist always communicates clearly and prioritizes your comfort. Assessments and treatments are gentle and can be fully modified based on your pain levels and preferences at every step.',
+      },
+      {
+        question: 'How many sessions will I need?',
+        answer:
+          'Most patients see significant improvement in 6–12 sessions, depending on the severity of their condition. Your therapist will provide a realistic timeline at your initial evaluation.',
+      },
+      {
+        question: 'Does insurance cover pelvic floor therapy?',
+        answer:
+          'Many insurance plans, including Medicare, cover pelvic floor physical therapy when medically necessary. We can verify your specific benefits before your first session.',
+      },
+      {
+        question: 'Why is this service only available at Midtown Manhattan?',
+        answer:
+          'Pelvic floor therapy requires a private clinical setting and specialized equipment. Our Midtown Manhattan clinic is fully equipped and staffed for this service. We are evaluating expanding access to additional locations in the future.',
+      },
+    ],
+    relatedServices: [
+      'pelvic-floor-vitality-program',
+      'manual-therapy',
+      'therapeutic-exercise-programs',
     ],
   },
 

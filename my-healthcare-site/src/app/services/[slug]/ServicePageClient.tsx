@@ -185,6 +185,20 @@ export default function ServicePageClient({ service }: { service: Service }) {
       {/* Main content */}
       <section id="about-service" className="py-16 px-4 md:px-8">
         <div className="max-w-7xl mx-auto">
+
+          {/* Clinic location notice — only rendered when service.clinicNote is set */}
+          {service.clinicNote && (
+            <div className="mb-10 bg-amber-50 border-2 border-amber-200 rounded-2xl p-5 flex items-start gap-4">
+              <div className="w-9 h-9 bg-amber-100 rounded-xl flex items-center justify-center flex-shrink-0">
+                <MapPin size={17} className="text-amber-600" />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-amber-800 mb-1">Location Availability</p>
+                <p className="text-sm text-amber-700 leading-relaxed">{service.clinicNote}</p>
+              </div>
+            </div>
+          )}
+
           <div className="grid lg:grid-cols-3 gap-10">
 
             {/* LEFT: Main content (2/3) */}
@@ -271,7 +285,9 @@ export default function ServicePageClient({ service }: { service: Service }) {
                       </div>
                       <div>
                         <p className="text-xs text-gray-500">Available</p>
-                        <p className="text-sm font-semibold text-gray-800">In-Home + All 3 Clinics</p>
+                        <p className="text-sm font-semibold text-gray-800">
+                          {service.clinicNote ? 'Midtown Manhattan Only' : 'In-Home + All 3 Clinics'}
+                        </p>
                       </div>
                     </li>
                   </ul>
