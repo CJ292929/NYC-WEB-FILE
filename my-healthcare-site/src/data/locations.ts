@@ -36,7 +36,7 @@ export const CLINIC_LOCATIONS: ClinicLocation[] = [
       'Orthopedic Physical Therapy',
       'Manual Therapy',
       'Post-Surgical Rehabilitation',
-      'Acupuncture',
+      'Pelvic Floor Therapy',
       'Sports Rehabilitation',
     ],
     description:
@@ -91,7 +91,6 @@ export const CLINIC_LOCATIONS: ClinicLocation[] = [
     services: [
       'Orthopedic Physical Therapy',
       'Sports Rehabilitation',
-      'Pelvic Floor Therapy',
       'Manual Therapy',
       'Therapeutic Exercise',
     ],
