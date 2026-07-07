@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { createPortal } from 'react-dom'
+import { useRouter } from 'next/navigation'
 import type { ElementType } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -59,6 +60,7 @@ interface BookingModalProps {
 }
 
 export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
+  const router = useRouter()
   const [step,         setStep]         = useState(1)
   const [isSuccess,    setIsSuccess]    = useState(false)
   const [reference,    setReference]    = useState('')
@@ -116,6 +118,7 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
         trackCompleteRegistration()
         setReference(json.reference)
         setIsSuccess(true)
+        router.push('/thank-you')
       } else {
         toast.error(json.message || 'Something went wrong. Please try again.')
       }
