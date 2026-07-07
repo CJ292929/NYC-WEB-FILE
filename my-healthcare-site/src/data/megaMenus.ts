@@ -82,12 +82,18 @@ export const insuranceMegaMenu: MegaMenuConfig = {
 export const locationsMegaMenu: MegaMenuConfig = {
   categories: [
     {
-      title: 'SERVICE AREAS',
+      title: 'MANHATTAN',
       icon: MapPin,
       items: [
-        { title: 'Manhattan', href: '/locations/clinics' },
-        { title: 'Brooklyn',  href: '/locations/in-home' },
-        { title: 'Queens',    href: '/locations/in-home' },
+        { title: 'Midtown Manhattan', href: '/locations/clinics' },
+      ],
+    },
+    {
+      title: 'QUEENS',
+      icon: MapPin,
+      items: [
+        { title: 'Woodside',                   href: '/locations/clinics' },
+        { title: 'Astoria / Long Island City', href: '/locations/clinics' },
       ],
     },
   ],

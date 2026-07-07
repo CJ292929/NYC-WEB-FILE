@@ -44,11 +44,6 @@ const INSURANCE_ITEMS: MobileItem[] = [
   { label: 'Verify Insurance',   href: 'tel:+13479970221' },
 ]
 
-const LOCATION_ITEMS: MobileItem[] = [
-  { label: 'Manhattan', href: '/locations/clinics' },
-  { label: 'Brooklyn',  href: '/locations/in-home' },
-  { label: 'Queens',    href: '/locations/in-home' },
-]
 
 const CONTACT_ITEMS: MobileItem[] = [
   { label: 'Contact Us',       href: '/#contact' },
@@ -384,7 +379,7 @@ export default function Navbar() {
                   expanded={expandedMobile}
                   onToggle={toggleMobile}
                 >
-                  <MobileItems items={LOCATION_ITEMS} onClose={closeMobile} />
+                  <MobileLocationsItems onClose={closeMobile} />
                 </MobileAccordion>
 
                 {/* Contact */}
@@ -414,6 +409,87 @@ export default function Navbar() {
           </>
         )}
       </AnimatePresence>
+    </>
+  )
+}
+
+// ─── Mobile locations: nested borough sub-accordions ─────────────────────────
+
+function MobileLocationsItems({ onClose }: { onClose: () => void }) {
+  const [expanded, setExpanded] = useState<string | null>(null)
+  const toggle = (id: string) => setExpanded(prev => (prev === id ? null : id))
+
+  const boroughBtnCls =
+    'flex items-center justify-between w-full pl-8 pr-5 py-3 text-sm font-semibold text-gray-700 hover:bg-accent-50 hover:text-accent-700 transition-colors'
+  const subLinkCls =
+    'block pl-12 pr-5 py-2.5 text-sm text-gray-600 hover:text-accent-600 hover:bg-accent-50 transition-colors'
+
+  return (
+    <>
+      {/* Manhattan */}
+      <div>
+        <button
+          type="button"
+          onClick={() => toggle('manhattan')}
+          className={boroughBtnCls}
+          aria-expanded={expanded === 'manhattan'}
+        >
+          Manhattan
+          <ChevronDown
+            size={14}
+            className={`transition-transform duration-200 ${expanded === 'manhattan' ? 'rotate-180' : ''}`}
+          />
+        </button>
+        <AnimatePresence>
+          {expanded === 'manhattan' && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="overflow-hidden"
+            >
+              <Link href="/locations/clinics" onClick={onClose} className={subLinkCls}>
+                Midtown Manhattan
+              </Link>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* Queens */}
+      <div>
+        <button
+          type="button"
+          onClick={() => toggle('queens')}
+          className={boroughBtnCls}
+          aria-expanded={expanded === 'queens'}
+        >
+          Queens
+          <ChevronDown
+            size={14}
+            className={`transition-transform duration-200 ${expanded === 'queens' ? 'rotate-180' : ''}`}
+          />
+        </button>
+        <AnimatePresence>
+          {expanded === 'queens' && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="overflow-hidden"
+            >
+              <Link href="/locations/clinics" onClick={onClose} className={subLinkCls}>
+                Woodside
+              </Link>
+              <Link href="/locations/clinics" onClick={onClose} className={subLinkCls}>
+                Astoria / Long Island City
+              </Link>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </>
   )
 }
