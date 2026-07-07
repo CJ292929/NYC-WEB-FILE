@@ -147,7 +147,7 @@ export default function ServicesPage() {
 
       {/* Filter + Search */}
       <section
-        className="sticky top-20 z-30"
+        className="sticky top-16 z-30"
         style={{
           background: 'rgba(241,245,249,0.97)',
           backdropFilter: 'blur(12px)',
