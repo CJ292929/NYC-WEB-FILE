@@ -10,7 +10,7 @@ const STATS = [
   { value: 3, suffix: '', label: 'NYC Locations' },
   { value: 21, suffix: '+', label: 'Therapy Services' },
   { value: 15, suffix: '+', label: 'Licensed Therapists' },
-  { value: 5, suffix: '', label: 'Boroughs Served' },
+  { value: 3, suffix: '', label: 'Boroughs Served' },
 ]
 
 const HIGHLIGHTS = [
