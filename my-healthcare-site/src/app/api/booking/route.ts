@@ -6,6 +6,8 @@ import { syncToGoogleSheets, syncAppointmentToSheets } from '@/lib/googleSheets'
 
 const bookingSchema = z.object({
   fullName: z.string().min(2, 'Full name must be at least 2 characters').max(100),
+  phone: z.string().min(10, 'Please enter a valid phone number').max(20),
+  email: z.string().email('Please enter a valid email address'),
   dateOfBirth: z
     .string()
     .refine((val) => {
@@ -42,7 +44,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const { fullName, dateOfBirth, insuranceProvider, insuranceMemberId, reasonForPT, pageSource, otherInsurance } =
+    const { fullName, phone, email, dateOfBirth, insuranceProvider, insuranceMemberId, reasonForPT, pageSource, otherInsurance } =
       result.data
 
     // STEP 3: Insert to Supabase bookings (primary — must succeed)
@@ -71,6 +73,8 @@ export async function POST(request: NextRequest) {
       id: record.id,
       reference: record.reference,
       fullName,
+      phone,
+      email,
       dateOfBirth,
       insuranceProvider,
       insuranceMemberId,
@@ -94,6 +98,8 @@ export async function POST(request: NextRequest) {
       syncAppointmentToSheets({
         firstName,
         lastName,
+        phone,
+        email,
         insurance:      insuranceProvider,
         otherInsurance: otherInsurance || undefined,
         message:        reasonForPT,

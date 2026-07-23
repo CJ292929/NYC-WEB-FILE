@@ -1,5 +1,7 @@
 export interface BookingFormData {
   fullName: string
+  phone: string
+  email: string
   dateOfBirth: string
   insuranceProvider: string
   insuranceMemberId: string

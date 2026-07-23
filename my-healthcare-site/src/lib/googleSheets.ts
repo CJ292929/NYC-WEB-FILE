@@ -56,6 +56,8 @@ export async function syncToGoogleSheets(record: BookingRecord): Promise<boolean
     type: 'booking',
     reference: record.reference,
     fullName: record.fullName,
+    phone: record.phone,
+    email: record.email,
     dateOfBirth: record.dateOfBirth,
     insuranceProvider: record.insuranceProvider,
     insuranceMemberId: record.insuranceMemberId,

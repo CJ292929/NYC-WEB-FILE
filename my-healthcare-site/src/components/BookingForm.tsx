@@ -12,6 +12,8 @@ import { trackCompleteRegistration } from '@/lib/metaPixel'
 
 const schema = z.object({
   fullName: z.string().min(2, 'Full name must be at least 2 characters').max(100),
+  phone: z.string().min(10, 'Please enter a valid phone number').max(20),
+  email: z.string().email('Please enter a valid email address'),
   dateOfBirth: z.string().refine((val) => {
     const date = new Date(val)
     return !isNaN(date.getTime()) && date < new Date()
@@ -106,6 +108,46 @@ export default function BookingForm({ onSuccess }: BookingFormProps) {
         />
         {errors.fullName && (
           <p className="text-red-500 text-sm mt-1" role="alert">{errors.fullName.message}</p>
+        )}
+      </div>
+
+      {/* Phone */}
+      <div>
+        <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1.5">
+          Phone Number <span className="text-red-500" aria-hidden>*</span>
+        </label>
+        <input
+          id="phone"
+          type="tel"
+          placeholder="(555) 123-4567"
+          disabled={isSubmitting}
+          className={inputClass}
+          aria-required="true"
+          aria-invalid={!!errors.phone}
+          {...register('phone')}
+        />
+        {errors.phone && (
+          <p className="text-red-500 text-sm mt-1" role="alert">{errors.phone.message}</p>
+        )}
+      </div>
+
+      {/* Email */}
+      <div>
+        <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1.5">
+          Email Address <span className="text-red-500" aria-hidden>*</span>
+        </label>
+        <input
+          id="email"
+          type="email"
+          placeholder="you@example.com"
+          disabled={isSubmitting}
+          className={inputClass}
+          aria-required="true"
+          aria-invalid={!!errors.email}
+          {...register('email')}
+        />
+        {errors.email && (
+          <p className="text-red-500 text-sm mt-1" role="alert">{errors.email.message}</p>
         )}
       </div>
 
