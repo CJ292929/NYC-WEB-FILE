@@ -12,7 +12,7 @@ import Image from 'next/image'
 import {
   X, User, Calendar, Shield, FileText,
   CreditCard, ChevronRight, Check, Loader2,
-  ArrowLeft, Lock, Clock, CheckCircle2, Phone,
+  ArrowLeft, Lock, Clock, CheckCircle2, Phone, Mail,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import type { BookingFormData } from '@/types/booking'
@@ -23,6 +23,8 @@ import { trackCompleteRegistration } from '@/lib/metaPixel'
 
 const schema = z.object({
   fullName:          z.string().min(2, 'Full name must be at least 2 characters').max(100),
+  phone:             z.string().min(10, 'Please enter a valid phone number').max(20),
+  email:             z.string().email('Please enter a valid email address'),
   dateOfBirth:       z.string().refine((val) => {
     const d = new Date(val)
     return !isNaN(d.getTime()) && d < new Date()
@@ -44,7 +46,7 @@ const schema = z.object({
 // ─── Step configuration ───────────────────────────────────────────────────────
 
 const STEP_FIELDS: Record<number, (keyof BookingFormData)[]> = {
-  1: ['fullName', 'dateOfBirth'],
+  1: ['fullName', 'phone', 'email', 'dateOfBirth'],
   2: ['insuranceProvider', 'insuranceMemberId', 'otherInsurance'],
   3: ['reasonForPT'],
 }
@@ -374,6 +376,30 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
                               className={styledInput(!!errors.fullName)}
                               aria-required="true"
                               aria-invalid={!!errors.fullName}
+                            />
+                          </FormField>
+
+                          <FormField label="Phone Number" id="phone" error={errors.phone?.message} icon={Phone}>
+                            <input
+                              id="phone"
+                              type="tel"
+                              placeholder="(555) 123-4567"
+                              {...register('phone')}
+                              className={styledInput(!!errors.phone)}
+                              aria-required="true"
+                              aria-invalid={!!errors.phone}
+                            />
+                          </FormField>
+
+                          <FormField label="Email Address" id="email" error={errors.email?.message} icon={Mail}>
+                            <input
+                              id="email"
+                              type="email"
+                              placeholder="you@example.com"
+                              {...register('email')}
+                              className={styledInput(!!errors.email)}
+                              aria-required="true"
+                              aria-invalid={!!errors.email}
                             />
                           </FormField>
 
