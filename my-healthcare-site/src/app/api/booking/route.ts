@@ -24,6 +24,7 @@ const bookingSchema = z.object({
     .max(1000),
   pageSource: z.string().optional(),
   otherInsurance: z.string().optional(),
+  smsConsent: z.boolean().optional(),
 })
 
 export async function POST(request: NextRequest) {
@@ -47,6 +48,12 @@ export async function POST(request: NextRequest) {
     const { fullName, phone, email, dateOfBirth, insuranceProvider, insuranceMemberId, reasonForPT, pageSource, otherInsurance } =
       result.data
 
+    // --- SMS consent metadata ---
+    const smsConsent = result.data.smsConsent === true
+    const smsConsentTimestamp = smsConsent ? new Date().toISOString() : null
+    const smsConsentSource = 'booking-form'
+    const smsConsentVersion = '2026-08-01'
+
     // STEP 3: Insert to Supabase bookings (primary — must succeed)
     const { data: record, error: insertError } = await supabaseAdmin
       .from('bookings')
@@ -57,6 +64,10 @@ export async function POST(request: NextRequest) {
         insurance_member_id: insuranceMemberId,
         reason_for_pt: reasonForPT,
         ...(otherInsurance ? { other_insurance: otherInsurance } : {}),
+        sms_consent: smsConsent,
+        sms_consent_timestamp: smsConsentTimestamp,
+        sms_consent_source: smsConsentSource,
+        sms_consent_version: smsConsentVersion,
       })
       .select('*')
       .single()
@@ -80,6 +91,7 @@ export async function POST(request: NextRequest) {
       insuranceMemberId,
       reasonForPT,
       otherInsurance,
+      smsConsent,
       status: record.status,
       created_at: record.created_at,
       updated_at: record.updated_at,

@@ -7,6 +7,7 @@ export interface BookingFormData {
   insuranceMemberId: string
   reasonForPT: string
   otherInsurance?: string
+  smsConsent: boolean
 }
 
 export type BookingStatus = 'new' | 'contacted' | 'scheduled' | 'completed' | 'cancelled'

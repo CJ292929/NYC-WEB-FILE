@@ -251,6 +251,23 @@ export default function Footer() {
             Licensed in New York State &middot; Medicare &amp; Insurance Accepted
           </p>
         </div>
+
+        {/* Legal links */}
+        <div className="pt-4 flex items-center justify-center gap-3 text-white/50 text-xs">
+          <a
+            href="/privacy-policy"
+            className="hover:text-accent-400 transition-colors duration-150 focus:outline-none focus:underline"
+          >
+            Privacy Policy
+          </a>
+          <span aria-hidden="true">&middot;</span>
+          <a
+            href="/terms-and-conditions"
+            className="hover:text-accent-400 transition-colors duration-150 focus:outline-none focus:underline"
+          >
+            Terms and Conditions
+          </a>
+        </div>
       </div>
     </footer>
   )

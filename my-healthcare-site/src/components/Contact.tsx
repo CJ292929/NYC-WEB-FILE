@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef } from 'react'
+import Link from 'next/link'
 import { motion, useInView } from 'framer-motion'
 import { Phone, Mail, MapPin, Clock, CheckCircle, AlertCircle, Loader2, Printer } from 'lucide-react'
 import { useContact } from '@/hooks/useContact'
@@ -39,11 +40,13 @@ const INITIAL_FORM: ContactFormData = {
   email: '',
   phone: '',
   message: '',
+  smsConsent: false,
 }
 
 export default function Contact() {
   const [form, setForm] = useState<ContactFormData>(INITIAL_FORM)
   const { submit, isLoading, isSuccess, isError, errorMessage, reset } = useContact()
+  const consentRef = useRef<HTMLInputElement>(null)
   const ref = useRef(null)
   const inView = useInView(ref, { once: true, margin: '-80px' })
 
@@ -51,8 +54,16 @@ export default function Contact() {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }))
   }
 
+  const handleConsentChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setForm((prev) => ({ ...prev, smsConsent: e.target.checked }))
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!form.smsConsent) {
+      consentRef.current?.reportValidity()
+      return
+    }
     const ok = await submit(form)
     if (ok) setForm(INITIAL_FORM)
   }
@@ -272,6 +283,15 @@ export default function Contact() {
                         className="w-full px-5 py-4 bg-white/10 backdrop-blur border border-white/20 rounded-xl text-white placeholder-white/40 focus:border-accent-400 focus:outline-none focus:ring-1 focus:ring-accent-400 transition-colors"
                         aria-required="true"
                       />
+                      <p className="mt-2 text-xs text-white/65 leading-relaxed">
+                        By providing a telephone number and submitting the form, you are
+                        consenting to be contacted by SMS text message and agreeing to our{' '}
+                        <Link href="/privacy-policy" className="text-accent-400 underline hover:text-white transition-colors">
+                          Privacy Policy
+                        </Link>
+                        . Message frequency may vary. Message and data rates may apply. Reply
+                        STOP to opt out of further messaging. Reply HELP for more information.
+                      </p>
                     </div>
                   </div>
 
@@ -299,6 +319,34 @@ export default function Contact() {
                       className="w-full px-5 py-4 bg-white/10 backdrop-blur border border-white/20 rounded-xl text-white placeholder-white/40 focus:border-accent-400 focus:outline-none focus:ring-1 focus:ring-accent-400 transition-colors resize-none"
                       aria-required="true"
                     />
+                  </div>
+
+                  <div className="flex items-start gap-3">
+                    <input
+                      id="smsConsent"
+                      name="smsConsent"
+                      type="checkbox"
+                      required
+                      checked={form.smsConsent}
+                      onChange={handleConsentChange}
+                      ref={consentRef}
+                      className="mt-1 w-4 h-4 flex-shrink-0 rounded border-white/30 bg-white/10 text-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-400 focus:ring-offset-2 focus:ring-offset-primary-900"
+                    />
+                    <label htmlFor="smsConsent" className="text-xs text-white/65 leading-relaxed">
+                      I agree to receive SMS text messages from NYC HOME REHAB Physical Therapy
+                      regarding my inquiry, appointment scheduling, reminders, and
+                      service-related updates. Message frequency may vary. Message and data
+                      rates may apply. Reply STOP to opt out and HELP for help. Consent is not
+                      a condition of receiving services. View our{' '}
+                      <Link href="/privacy-policy" className="text-accent-400 underline hover:text-white transition-colors">
+                        Privacy Policy
+                      </Link>{' '}
+                      and{' '}
+                      <Link href="/terms-and-conditions" className="text-accent-400 underline hover:text-white transition-colors">
+                        Terms and Conditions
+                      </Link>
+                      .
+                    </label>
                   </div>
 
                   <button

@@ -85,6 +85,15 @@ export default function ThankYouPage() {
                 347-997-0221
               </a>
             </p>
+            <p className="text-gray-500 text-sm mt-3 flex items-center justify-center gap-2">
+              <Link href="/privacy-policy" className="text-primary-600 hover:underline">
+                Privacy Policy
+              </Link>
+              <span aria-hidden>|</span>
+              <Link href="/terms-and-conditions" className="text-primary-600 hover:underline">
+                Terms & Conditions
+              </Link>
+            </p>
           </div>
         </div>
       </div>

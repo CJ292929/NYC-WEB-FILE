@@ -4,6 +4,7 @@ import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useState, useEffect } from 'react'
+import Link from 'next/link'
 import { Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { BookingFormData } from '@/types/booking'
@@ -22,6 +23,9 @@ const schema = z.object({
   insuranceMemberId: z.string().min(3, 'Member ID must be at least 3 characters').max(50),
   reasonForPT: z.string().min(10, 'Please provide at least 10 characters').max(1000),
   otherInsurance: z.string().optional(),
+  smsConsent: z.boolean().refine((val) => val === true, {
+    message: 'Please confirm SMS consent to continue.',
+  }),
 }).superRefine((data, ctx) => {
   if (data.insuranceProvider === 'Others (Please Specify)' && !data.otherInsurance?.trim()) {
     ctx.addIssue({
@@ -50,6 +54,7 @@ export default function BookingForm({ onSuccess }: BookingFormProps) {
     formState: { errors },
   } = useForm<BookingFormData>({
     resolver: zodResolver(schema),
+    defaultValues: { smsConsent: false },
   })
 
   const watchedInsurance = watch('insuranceProvider')
@@ -129,6 +134,15 @@ export default function BookingForm({ onSuccess }: BookingFormProps) {
         {errors.phone && (
           <p className="text-red-500 text-sm mt-1" role="alert">{errors.phone.message}</p>
         )}
+        <p className="text-xs text-gray-500 mt-1.5 leading-relaxed">
+          By providing a telephone number and submitting the form, you are consenting to be
+          contacted by SMS text message and agreeing to our{' '}
+          <Link href="/privacy-policy" className="text-blue-600 underline hover:text-blue-800 transition-colors">
+            Privacy Policy
+          </Link>
+          . Message frequency may vary. Message and data rates may apply. Reply STOP to opt out
+          of further messaging. Reply HELP for more information.
+        </p>
       </div>
 
       {/* Email */}
@@ -256,6 +270,35 @@ export default function BookingForm({ onSuccess }: BookingFormProps) {
           <p className="text-red-500 text-sm mt-1" role="alert">{errors.reasonForPT.message}</p>
         )}
       </div>
+
+      {/* SMS Consent */}
+      <div className="flex items-start gap-3">
+        <input
+          id="smsConsent"
+          type="checkbox"
+          disabled={isSubmitting}
+          className="mt-1 w-4 h-4 flex-shrink-0 rounded border-gray-300 text-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          {...register('smsConsent')}
+        />
+        <label htmlFor="smsConsent" className="text-xs text-gray-600 leading-relaxed">
+          I agree to receive SMS text messages from NYC HOME REHAB Physical Therapy
+          regarding my inquiry, appointment scheduling, reminders, and
+          service-related updates. Message frequency may vary. Message and data
+          rates may apply. Reply STOP to opt out and HELP for help. Consent is not
+          a condition of receiving services. View our{' '}
+          <Link href="/privacy-policy" className="text-blue-600 underline hover:text-blue-800 transition-colors">
+            Privacy Policy
+          </Link>{' '}
+          and{' '}
+          <Link href="/terms-and-conditions" className="text-blue-600 underline hover:text-blue-800 transition-colors">
+            Terms and Conditions
+          </Link>
+          .
+        </label>
+      </div>
+      {errors.smsConsent && (
+        <p className="text-red-500 text-sm mt-1" role="alert">{errors.smsConsent.message}</p>
+      )}
 
       <button
         type="submit"

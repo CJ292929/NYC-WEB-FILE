@@ -8,6 +8,7 @@ export async function POST(request: NextRequest) {
   try {
     const body: ContactFormData = await request.json()
     const { name, email, phone, message } = body
+    const smsConsent = body.smsConsent === true
 
     // --- Validation ---
     if (!name || name.trim().length < 2) {
@@ -44,6 +45,11 @@ export async function POST(request: NextRequest) {
       request.headers.get('x-real-ip') ||
       null
 
+    // --- SMS consent metadata ---
+    const smsConsentTimestamp = new Date().toISOString()
+    const smsConsentSource = 'contact-form'
+    const smsConsentVersion = '2026-08-01'
+
     // --- Save to Supabase ---
     const { error } = await supabaseAdmin.from('contact_submissions').insert({
       name: name.trim(),
@@ -52,6 +58,10 @@ export async function POST(request: NextRequest) {
       message: message.trim(),
       status: 'new',
       ip_address: ip,
+      sms_consent: smsConsent,
+      sms_consent_timestamp: smsConsentTimestamp,
+      sms_consent_source: smsConsentSource,
+      sms_consent_version: smsConsentVersion,
     })
 
     if (error) {

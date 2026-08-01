@@ -9,6 +9,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { motion, AnimatePresence } from 'framer-motion'
 import Image from 'next/image'
+import Link from 'next/link'
 import {
   X, User, Calendar, Shield, FileText,
   CreditCard, ChevronRight, Check, Loader2,
@@ -33,6 +34,9 @@ const schema = z.object({
   insuranceMemberId: z.string().min(3, 'Member ID must be at least 3 characters').max(50),
   reasonForPT:       z.string().min(10, 'Please provide at least 10 characters').max(1000),
   otherInsurance:    z.string().optional(),
+  smsConsent:        z.boolean().refine((val) => val === true, {
+    message: 'Please confirm SMS consent to continue.',
+  }),
 }).superRefine((data, ctx) => {
   if (data.insuranceProvider === 'Others (Please Specify)' && !data.otherInsurance?.trim()) {
     ctx.addIssue({
@@ -48,7 +52,7 @@ const schema = z.object({
 const STEP_FIELDS: Record<number, (keyof BookingFormData)[]> = {
   1: ['fullName', 'phone', 'email', 'dateOfBirth'],
   2: ['insuranceProvider', 'insuranceMemberId', 'otherInsurance'],
-  3: ['reasonForPT'],
+  3: ['reasonForPT', 'smsConsent'],
 }
 
 const STEP_TITLES = ["Let's get to know you", 'Insurance & coverage', 'Tell us your needs']
@@ -73,6 +77,7 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
   const { register, handleSubmit, trigger, control, watch, setValue, formState: { errors } } = useForm<BookingFormData>({
     resolver: zodResolver(schema),
     mode: 'onTouched',
+    defaultValues: { smsConsent: false },
   })
 
   const watchedInsurance = watch('insuranceProvider')
@@ -391,6 +396,14 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
                             />
                           </FormField>
 
+                          <p className="text-xs text-gray-500 leading-relaxed">
+                            By providing a telephone number and submitting the form, you are consenting to be contacted by SMS text message and agreeing to our{' '}
+                            <Link href="/privacy-policy" className="text-primary-600 underline hover:text-accent-500 transition-colors">
+                              Privacy Policy
+                            </Link>
+                            . Message frequency may vary. Message and data rates may apply. Reply STOP to opt out of further messaging. Reply HELP for more information.
+                          </p>
+
                           <FormField label="Email Address" id="email" error={errors.email?.message} icon={Mail}>
                             <input
                               id="email"
@@ -481,6 +494,35 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
                               aria-invalid={!!errors.reasonForPT}
                             />
                           </FormField>
+
+                          <div className="flex items-start gap-3 pt-1">
+                            <input
+                              id="smsConsent"
+                              type="checkbox"
+                              {...register('smsConsent')}
+                              className="mt-1 w-4 h-4 flex-shrink-0 rounded border-gray-300 text-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-400"
+                              aria-required="true"
+                              aria-invalid={!!errors.smsConsent}
+                            />
+                            <label htmlFor="smsConsent" className="text-xs text-gray-500 leading-relaxed">
+                              I agree to receive SMS text messages from NYC HOME REHAB Physical Therapy
+                              regarding my inquiry, appointment scheduling, reminders, and
+                              service-related updates. Message frequency may vary. Message and data
+                              rates may apply. Reply STOP to opt out and HELP for help. Consent is not
+                              a condition of receiving services. View our{' '}
+                              <Link href="/privacy-policy" className="text-primary-600 underline hover:text-accent-500 transition-colors">
+                                Privacy Policy
+                              </Link>{' '}
+                              and{' '}
+                              <Link href="/terms-and-conditions" className="text-primary-600 underline hover:text-accent-500 transition-colors">
+                                Terms and Conditions
+                              </Link>
+                              .
+                            </label>
+                          </div>
+                          {errors.smsConsent && (
+                            <p className="text-xs text-red-500" role="alert">{errors.smsConsent.message}</p>
+                          )}
                         </>
                       )}
 

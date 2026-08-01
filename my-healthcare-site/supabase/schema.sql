@@ -10,19 +10,30 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 -- TABLE 1: contact_submissions
 -- =============================================================================
 CREATE TABLE IF NOT EXISTS contact_submissions (
-  id            UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  name          TEXT NOT NULL CHECK (char_length(name) >= 2),
-  email         TEXT NOT NULL CHECK (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
-  phone         TEXT NOT NULL,
-  message       TEXT NOT NULL CHECK (char_length(message) >= 10),
-  status        TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'read', 'replied')),
-  ip_address    TEXT
+  id                     UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  created_at             TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  name                   TEXT NOT NULL CHECK (char_length(name) >= 2),
+  email                  TEXT NOT NULL CHECK (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
+  phone                  TEXT NOT NULL,
+  message                TEXT NOT NULL CHECK (char_length(message) >= 10),
+  status                 TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'read', 'replied')),
+  ip_address             TEXT,
+  sms_consent            BOOLEAN NOT NULL DEFAULT FALSE,
+  sms_consent_timestamp  TIMESTAMPTZ,
+  sms_consent_source     TEXT,
+  sms_consent_version    TEXT
 );
 
 -- Index for admin queries
 CREATE INDEX IF NOT EXISTS idx_contact_status ON contact_submissions(status);
 CREATE INDEX IF NOT EXISTS idx_contact_created ON contact_submissions(created_at DESC);
+
+-- Backfill columns for pre-existing deployments (CREATE TABLE IF NOT EXISTS above
+-- is a no-op once the table already exists)
+ALTER TABLE contact_submissions ADD COLUMN IF NOT EXISTS sms_consent            BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE contact_submissions ADD COLUMN IF NOT EXISTS sms_consent_timestamp  TIMESTAMPTZ;
+ALTER TABLE contact_submissions ADD COLUMN IF NOT EXISTS sms_consent_source     TEXT;
+ALTER TABLE contact_submissions ADD COLUMN IF NOT EXISTS sms_consent_version    TEXT;
 
 -- =============================================================================
 -- TABLE 2: booking_requests
