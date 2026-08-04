@@ -59,6 +59,8 @@ export async function POST(request: NextRequest) {
       .from('bookings')
       .insert({
         full_name: fullName,
+        phone,
+        email,
         date_of_birth: dateOfBirth,
         insurance_provider: insuranceProvider,
         insurance_member_id: insuranceMemberId,
