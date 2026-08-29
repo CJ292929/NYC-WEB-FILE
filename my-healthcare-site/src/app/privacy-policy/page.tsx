@@ -98,11 +98,15 @@ export default function PrivacyPolicyPage() {
               not a condition of receiving healthcare services.
             </p>
             <p className={P_CLASS}>
-              SMS consent is not shared with third parties or affiliates for marketing purposes.
-              Mobile information, including telephone numbers and SMS consent records, will not be
-              sold or rented. Information may be shared only with service providers that help us
-              deliver communications or operate our services, subject to appropriate confidentiality
-              and data-protection obligations.
+              No mobile information will be shared with third parties/affiliates for marketing/promotional
+              purposes. All other categories exclude text messaging originator opt-in data and consent;
+              this information will not be shared with any third parties. Mobile information, including
+              telephone numbers and SMS consent records, will not be sold or rented.
+            </p>
+            <p className={P_CLASS}>
+              We may use trusted service providers solely as necessary to provide our communications and
+              operational services. These service providers are not permitted to use mobile information or
+              SMS opt-in data for their own marketing or promotional purposes.
             </p>
           </div>
 
