@@ -183,8 +183,26 @@ export default function Footer() {
               <ul className="space-y-2.5">
                 <li>
                   <a href="tel:+13479970221" className="flex items-center gap-2 text-gray-400 hover:text-accent-400 text-sm transition-colors">
-                    <Phone size={13} aria-hidden /> 347-997-0221
+                    <Phone size={13} aria-hidden /> 347-997-0221 <span className="text-gray-500 text-xs">(Calls &amp; SMS)</span>
                   </a>
+                </li>
+                <li>
+                  <a href="tel:+13152793131" className="flex items-center gap-2 text-gray-400 hover:text-accent-400 text-sm transition-colors">
+                    <Phone size={13} aria-hidden /> 315-279-3131 <span className="text-gray-500 text-xs">(Call Only)</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="tel:+13159532244" className="flex items-center gap-2 text-gray-400 hover:text-accent-400 text-sm transition-colors">
+                    <Phone size={13} aria-hidden /> 315-953-2244 <span className="text-gray-500 text-xs">(Call Only)</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="tel:+19177682898" className="flex items-center gap-2 text-gray-400 hover:text-accent-400 text-sm transition-colors">
+                    <Phone size={13} aria-hidden /> 917-768-2898 <span className="text-gray-500 text-xs">(Call Only)</span>
+                  </a>
+                </li>
+                <li className="flex items-center gap-2 text-gray-400 text-sm">
+                  <Phone size={13} aria-hidden /> 347-867-8922 <span className="text-gray-500 text-xs">(Fax)</span>
                 </li>
                 <li>
                   <a href="mailto:info@nychomerehab.com" className="flex items-center gap-2 text-gray-400 hover:text-accent-400 text-sm transition-colors">

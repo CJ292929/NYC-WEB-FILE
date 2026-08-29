@@ -29,7 +29,10 @@ const LOCATIONS = [
 ]
 
 const CONTACT_DETAILS = [
-  { icon: Phone,   label: 'Phone', value: '347-997-0221',                           href: 'tel:+13479970221' },
+  { icon: Phone,   label: 'Office — Calls & SMS', value: '347-997-0221',            href: 'tel:+13479970221' },
+  { icon: Phone,   label: 'Phone (Call Only)',    value: '315-279-3131',            href: 'tel:+13152793131' },
+  { icon: Phone,   label: 'Phone (Call Only)',    value: '315-953-2244',            href: 'tel:+13159532244' },
+  { icon: Phone,   label: 'Phone (Call Only)',    value: '917-768-2898',            href: 'tel:+19177682898' },
   { icon: Printer, label: 'Fax',   value: '347-867-8922',                           href: null },
   { icon: Mail,    label: 'Email', value: 'info@nychomerehab.com',                  href: 'mailto:info@nychomerehab.com' },
   { icon: Clock,   label: 'Hours', value: 'Mon–Sun · Early morning & evening hours available', href: null },
