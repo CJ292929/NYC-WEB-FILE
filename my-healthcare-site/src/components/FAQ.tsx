@@ -1,6 +1,7 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
+import Link from 'next/link'
 import { motion, useInView, AnimatePresence } from 'framer-motion'
 import { Plus, Minus, Phone } from 'lucide-react'
 
@@ -57,9 +58,9 @@ const FAQS = [
   },
 ]
 
-function FAQItem({ question, answer, index, isOpen, onToggle }: {
+export function FAQItem({ question, answer, index, isOpen, onToggle }: {
   question: string
-  answer: string
+  answer: ReactNode
   index: number
   isOpen: boolean
   onToggle: (index: number) => void
@@ -116,9 +117,13 @@ function FAQItem({ question, answer, index, isOpen, onToggle }: {
             transition={{ duration: 0.3, ease: 'easeInOut' }}
             className="overflow-hidden"
           >
-            <div className="px-6 pb-6 pl-20">
+            <div className={`px-6 pb-6 ${typeof answer === 'string' ? 'pl-20' : 'md:pl-20'}`}>
               <div className="pt-2 border-t border-gray-100">
-                <p className="text-gray-600 leading-relaxed pt-4 text-sm md:text-base">{answer}</p>
+                {typeof answer === 'string' ? (
+                  <p className="text-gray-600 leading-relaxed pt-4 text-sm md:text-base">{answer}</p>
+                ) : (
+                  <div className="text-gray-600 leading-relaxed pt-4 text-sm md:text-base min-w-0">{answer}</div>
+                )}
               </div>
             </div>
           </motion.div>
@@ -201,6 +206,16 @@ export default function FAQ() {
                 onToggle={handleToggle}
               />
             ))}
+            <Link
+              href="/insurance-payments-faq"
+              className="block bg-white p-6 rounded-2xl shadow-md hover:shadow-xl border-l-4 border-accent-400 transition-all duration-300 text-primary-700 hover:text-accent-600"
+            >
+              <span className="font-bold">Got an insurance check or EOB?</span>{' '}
+              <span className="text-gray-600">Read:</span>{' '}
+              <span className="font-bold underline underline-offset-2">
+                Understanding Your Out-of-Network Insurance Payments &rarr;
+              </span>
+            </Link>
           </div>
         </div>
       </div>

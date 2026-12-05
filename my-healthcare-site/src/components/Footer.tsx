@@ -286,6 +286,13 @@ export default function Footer() {
           >
             Terms and Conditions
           </a>
+          <span aria-hidden="true">&middot;</span>
+          <a
+            href="/insurance-payments-faq"
+            className="hover:text-accent-400 transition-colors duration-150 focus:outline-none focus:underline"
+          >
+            Insurance Payments FAQ
+          </a>
         </div>
       </div>
     </footer>

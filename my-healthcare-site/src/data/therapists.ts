@@ -671,6 +671,7 @@ export const THERAPISTS: Therapist[] = [
     profession: 'Physical Therapist Assistant',
     serviceTypes: ['Physical Therapy'],
     displayOrder: 20,
+    active: false,
     shortBio:
       'New York licensed PTA and registered PT in the Philippines (Cebu Doctors\' University, 2016); experience includes Pro Form Physical Therapy and a Philippine military hospital.',
     fullBio: [
