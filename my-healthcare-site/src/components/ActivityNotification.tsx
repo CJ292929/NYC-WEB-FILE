@@ -78,7 +78,9 @@ export default function ActivityNotification() {
           position: fixed;
           bottom: 24px;
           left: 24px;
-          z-index: 9000;
+          /* Below the chat bubble (z-90) and every dialog (z-100+), so modal
+             backdrops cover it and it never blocks dialog controls. */
+          z-index: 80;
           width: 242px;
         }
         .an-card {

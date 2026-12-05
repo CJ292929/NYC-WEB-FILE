@@ -49,7 +49,7 @@ const REASONS = [
     icon: UserCheck,
     title: 'Expert, Caring Team',
     description:
-      'Founded by Dr. Jerome T. Rivera Jr., PT, DPT, our team of 15+ licensed therapists bring specialized expertise across orthopedics, neurology, geriatrics, and more.',
+      'Founded by Dr. Jerome T. Rivera Jr., PT, DPT, our care team brings specialized expertise across orthopedics, neurology, geriatrics, and more.',
   },
   {
     icon: MapPin,

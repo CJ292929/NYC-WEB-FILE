@@ -16,6 +16,8 @@ interface BookNowButtonProps {
   icon?: boolean
   // legacy alias kept for compatibility
   label?: string
+  // pre-fills the "Reason for Visit" field in the booking form with context (e.g. a service or provider name)
+  defaultReason?: string
 }
 
 const variantStyles: Record<Variant, string> = {
@@ -43,6 +45,7 @@ export default function BookNowButton({
   label,
   className = '',
   icon = true,
+  defaultReason,
 }: BookNowButtonProps) {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const buttonText = text ?? label ?? 'Book Now'
@@ -58,7 +61,7 @@ export default function BookNowButton({
         {buttonText}
       </button>
 
-      <BookingModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+      <BookingModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} defaultReason={defaultReason} />
     </>
   )
 }

@@ -4,8 +4,11 @@ export interface Therapist {
   name: string
   credentials: string
   title: string
+  /** Patient-facing profession label, e.g. Physical Therapist, Licensed Massage Therapist */
+  profession: string
   serviceTypes: string[]
-  image: string
+  /** Public portrait path. Omit when no verified photo exists; the UI renders a blank image area. */
+  image?: string
   shortBio: string
   fullBio: string[]
   specializations: string[]
@@ -16,6 +19,19 @@ export interface Therapist {
   teaching?: string[]
   isFounder?: boolean
   displayOrder: number
+  /**
+   * Exact former display names that may appear in stored review provider
+   * strings. Used only for review matching (see src/lib/providerNames.ts).
+   */
+  legacyReviewNames?: string[]
+  /** Clinic location IDs (from CLINIC_LOCATIONS) this provider is available at. Omit if not location-restricted. */
+  locations?: string[]
+  /** Recurring weekly availability, shown on the provider profile when set. */
+  availability?: { day: string; hours: string }[]
+  /** Insurance verification note shown on the provider profile when the service isn't guaranteed-covered PT. */
+  insuranceNote?: string
+  /** false hides the provider from the public roster and new-review selector; the record, photo and historical reviews are kept. */
+  active?: boolean
 }
 
 export const THERAPISTS: Therapist[] = [
@@ -25,6 +41,7 @@ export const THERAPISTS: Therapist[] = [
     name: 'Jerome Rivera',
     credentials: 'PT, DPT',
     title: 'Doctor of Physical Therapy | Founder',
+    profession: 'Physical Therapist',
     serviceTypes: ['Physical Therapy (Clinic)', 'Physical Therapy (Home Visit)'],
     image: '/images/therapists/jerome-rivera.jpg',
     isFounder: true,
@@ -58,23 +75,26 @@ export const THERAPISTS: Therapist[] = [
   {
     id: '3',
     slug: 'blea-quiloan',
-    name: 'Blea Quiloan',
+    name: 'Blea A. Quilo-an',
+    legacyReviewNames: ['Blea A. Quiloan'],
     credentials: 'PTA',
-    title: 'Physical Therapy Assistant | Doctor of Physical Therapy',
+    title: 'Licensed Physical Therapist Assistant',
+    profession: 'Physical Therapist Assistant',
     serviceTypes: ['Physical Therapy (Home Visit)'],
     image: '/images/therapists/blea-quiloan.jpeg',
     displayOrder: 3,
     shortBio:
-      'Highly experienced Physical Therapy Assistant with international clinical background and over two decades of experience in healthcare.',
+      'Licensed PTA (2024) and registered Physical Therapist in the Philippines with a DPT from the University of Montana (2020); experience includes Quantum Medical Physical Therapy & Chiropractic.',
     fullBio: [
-      'Blea A. Quilo-an is a highly experienced Physical Therapy Assistant with a strong international clinical and healthcare background. She is a licensed Physical Therapist in the Philippines and holds a Doctor of Physical Therapy degree from the University of Montana. Blea brings over two decades of experience across clinical care, hospital settings, and healthcare systems support.',
-      'Blea completed her Doctor of Physical Therapy in 2020 and earned her Bachelor of Science in Physical Therapy from Cebu Doctors University. She has been accredited by the New York State Education Department and is currently completing her FCCPT Type 1 Visa Screening process. She is also a licensed Physical Therapy Assistant in the United States.',
-      'Her clinical experience includes hospital-based physical therapy services and outpatient orthopedic care, working with patients to improve mobility, strength, balance, and overall functional independence. In addition to her clinical expertise, Blea has an extensive background in healthcare management and medical representation, which enhances her ability to communicate effectively with patients, caregivers, and interdisciplinary healthcare teams.',
+      'Blea A. Quilo-an, PTA, received her Physical Therapist Assistant license in January 2024. Her experience includes part-time coverage at Quantum Medical Physical Therapy & Chiropractic (from July 2024). She was an affiliated Physical Therapist at VisayasMed Hospital in the Philippines (2022–2023), and from 1999 to 2017 held healthcare industry roles with Zuellig Pharma, PL. Asia Pacific, Invida, and A. Menarini Philippines, including Specialist Medical Representative and District Business Manager.',
+      'Blea A. Quilo-an is a licensed Physical Therapist Assistant with a strong international clinical and healthcare background. She is a registered Physical Therapist in the Philippines and holds a Doctor of Physical Therapy degree from the University of Montana. Her healthcare career spans more than two decades across clinical care, hospital settings, and healthcare industry roles.',
+      'Blea completed her Doctor of Physical Therapy in 2020 and earned her Bachelor of Science in Physical Therapy from Cebu Doctors\' University. She received physical therapy accreditation from the New York State Education Department and has pursued FCCPT Type 1 Visa Screening. She is licensed as a Physical Therapist Assistant in the United States.',
+      'Her clinical experience includes hospital-based physical therapy at VisayasMed Hospital and part-time coverage at Quantum Medical Physical Therapy & Chiropractic, working with patients to improve mobility, strength, balance, and overall functional independence. In addition to her clinical expertise, Blea has an extensive background in healthcare management and medical representation, which enhances her ability to communicate effectively with patients, caregivers, and interdisciplinary healthcare teams.',
       'Blea is known for her compassionate, patient-centered approach and her strong commitment to safe, effective, and evidence-based care. She is dedicated to helping patients regain confidence in movement, improve quality of life, and achieve their rehabilitation goals through skilled, attentive physical therapy interventions.',
     ],
     specializations: [
       'Hospital-based physical therapy',
-      'Outpatient orthopedic care',
+      'Outpatient physical therapy & chiropractic care',
       'Mobility & strength training',
       'Balance training',
       'Functional independence',
@@ -84,13 +104,22 @@ export const THERAPISTS: Therapist[] = [
     ],
     education: [
       'Doctor of Physical Therapy (2020), University of Montana',
-      'Bachelor of Science in Physical Therapy, Cebu Doctors University',
+      'Bachelor of Science in Physical Therapy (1997), Cebu Doctors\' University, Philippines',
     ],
     certifications: [
-      'Licensed Physical Therapy Assistant (United States)',
-      'Licensed Physical Therapist (Philippines)',
-      'Accredited by New York State Education Department',
-      'FCCPT Type 1 Visa Screening (In Progress)',
+      'Licensed Physical Therapist Assistant (United States, 2024)',
+      'Registered Physical Therapist (Philippines, 2018)',
+      'Physical Therapy Accreditation, New York State Education Department (2012)',
+      'FCCPT Type 1 Visa Screening (listed on resume as ongoing)',
+      'Test of English as a Foreign Language (TOEFL) — passed',
+    ],
+    experience: [
+      'Part-time coverage, Quantum Medical Physical Therapy & Chiropractic (from 2024)',
+      'Physical Therapist (affiliated), VisayasMed Hospital, Philippines (2022–2023)',
+      'Specialist Medical Representative & District Business Manager, A. Menarini Philippines (2012–2017)',
+      'Professional Health Care & Specialist Medical Representative, Invida Philippines (2010–2012)',
+      'District Business Manager & Professional Health Care Representative, PL. Asia Pacific Philippines (2002–2010)',
+      'Professional Health Care Representative, Zuellig Pharma Corporation (1999–2002)',
     ],
   },
   {
@@ -99,6 +128,7 @@ export const THERAPISTS: Therapist[] = [
     name: 'Charmaine J. Garcia',
     credentials: 'PT',
     title: 'Licensed Physical Therapist',
+    profession: 'Physical Therapist',
     serviceTypes: ['Physical Therapy (Clinic)', 'Physical Therapy (Home Visit)'],
     image: '/images/therapists/charmaine-garcia.jpeg',
     displayOrder: 5,
@@ -141,6 +171,7 @@ export const THERAPISTS: Therapist[] = [
     name: 'Haren Alyah Cruz',
     credentials: 'PT',
     title: 'Licensed Physical Therapist',
+    profession: 'Physical Therapist',
     serviceTypes: ['Physical Therapy (Home Visit)'],
     image: '/images/therapists/haren-cruz.jpeg',
     displayOrder: 7,
@@ -186,16 +217,19 @@ export const THERAPISTS: Therapist[] = [
     name: 'Irish Angelle R. Malapit',
     credentials: 'PTA',
     title: 'Licensed Physical Therapist Assistant',
+    profession: 'Physical Therapist Assistant',
     serviceTypes: ['Physical Therapy (Clinic)', 'Physical Therapy (Home Visit)'],
     image: '/images/therapists/irish-malapit.jpeg',
     displayOrder: 8,
+    active: false,
     shortBio:
-      'Licensed Physical Therapist Assistant specializing in home-based physical therapy, outpatient rehabilitation, and patient-centered care across all age groups.',
+      'Licensed PTA with New York experience at All Hands On Physical Therapy and Energize Physical Therapy, and former Staff Physical Therapist for the City Government of San Pedro, Laguna.',
     fullBio: [
+      'Irish Angelle R. Malapit, PTA, served as a Physical Therapist Assistant at All Hands On Physical Therapy from April 2024 to April 2026, after working as a PTA at Energize Physical Therapy in early 2024. In the Philippines she was a Staff Physical Therapist at the City Health Office of the City Government of San Pedro, Laguna (2020–2023), accepting referrals, examining patients, and creating plans of care. She earned her BS in Physical Therapy from Emilio Aguinaldo College (2019), where she was recognized for exemplary performance in clinical experience.',
       'Irish Angelle R. Malapit is a licensed Physical Therapist Assistant specializing in home-based physical therapy, outpatient rehabilitation, and patient-centered care. She provides skilled physical therapy services focused on improving mobility, reducing pain, restoring function, and promoting independence for patients across all age groups.',
       'With clinical experience in musculoskeletal, orthopedic, neurological, and pediatric physical therapy, Irish delivers evidence-based treatment programs tailored to each patient\'s needs. She works closely with licensed physical therapists, physicians, and caregivers to ensure coordinated care and optimal outcomes. Her expertise includes therapeutic exercise, gait training, balance training, neuromuscular re-education, functional mobility training, and post-surgical rehabilitation.',
       'Irish has experience treating patients in home health settings, outpatient clinics, and community-based rehabilitation programs, helping individuals recover from conditions such as stroke, injury, surgery, chronic pain, and mobility limitations. She is highly skilled in patient assessment, EMR documentation, and developing personalized home exercise programs (HEP) to support long-term recovery.',
-      'Prior to practicing as a PTA, Irish worked as a Physical Therapist in the Philippines, where she performed comprehensive evaluations and implemented individualized plans of care. This background strengthens her clinical judgment and ability to deliver high-quality, Medicare-compliant physical therapy services.',
+      'Prior to practicing as a PTA, Irish worked as a Physical Therapist in the Philippines, where she performed comprehensive evaluations and implemented individualized plans of care. This background strengthens her clinical judgment and ability to deliver high-quality, well-documented physical therapy services.',
       'She earned her Bachelor of Science in Physical Therapy from Emilio Aguinaldo College in Cavite and is recognized for her compassionate care, strong clinical skills, and commitment to improving patient outcomes. Irish is dedicated to helping patients achieve their goals through skilled physical therapy, home care rehabilitation, fall prevention, strength training, and functional independence programs.',
     ],
     specializations: [
@@ -214,19 +248,17 @@ export const THERAPISTS: Therapist[] = [
       'Home exercise programs (HEP)',
     ],
     education: [
-      'Bachelor of Science in Physical Therapy, Emilio Aguinaldo College, Cavite, Philippines',
+      'Bachelor of Science in Physical Therapy (2019), Emilio Aguinaldo College, Cavite, Philippines — recognized for exemplary performance in clinical experience',
     ],
     certifications: [
       'Licensed Physical Therapist Assistant (PTA)',
-      'Former Licensed Physical Therapist (Philippines)',
-      'Medicare-Compliant Documentation',
-      'EMR Documentation Proficient',
     ],
     experience: [
-      'Home health settings',
-      'Outpatient rehabilitation clinics',
-      'Community-based rehabilitation programs',
-      'Former Physical Therapist (Philippines)',
+      'Physical Therapist Assistant, All Hands On Physical Therapy (2024–2026)',
+      'Physical Therapist Assistant, Energize Physical Therapy (2024)',
+      'Staff Physical Therapist, City Health Office, City Government of San Pedro, Laguna, Philippines (2020–2023)',
+      'Home health, outpatient, and community-based rehabilitation',
+      'EMR and SOAP-note documentation',
     ],
   },
   {
@@ -235,14 +267,16 @@ export const THERAPISTS: Therapist[] = [
     name: 'Ivan Rafael Villar Rivera',
     credentials: 'PT',
     title: 'Licensed Physical Therapist',
+    profession: 'Physical Therapist',
     serviceTypes: ['Physical Therapy (Home Visit)'],
     image: '/images/therapists/ivan-rivera.jpeg',
     displayOrder: 9,
     shortBio:
-      'Licensed Physical Therapist with over six years of clinical experience in home health and outpatient settings, specializing in adult and geriatric rehabilitation.',
+      'New York Physical Therapist (University of Santo Tomas, 2017) in home health and outpatient care; experience includes Luna Physical Therapy, Galleria Wellness Medical, and Jinghua He Medical.',
     fullBio: [
+      'Ivan Rafael Villar Rivera, PT, began practicing as a Physical Therapist in 2019. His experience includes Luna Physical Therapy (from January 2023), Galleria Wellness Medical (from February 2023), Jinghua He Medical (2019–2023), and Restore Plus Physical Therapy (2019). He graduated from the University of Santo Tomas (BS Physical Therapy, 2017), holds a New York Physical Therapist license, and is CPR/BLS certified.',
       'Ivan Rafael Villar Rivera, PT, is a licensed Physical Therapist in New York with more than six years of clinical experience providing individualized rehabilitation services in both home health and outpatient settings. He is dedicated to helping adults and older adults improve mobility, restore function, and maintain independence through evidence-based, patient-centered care.',
-      'Ivan earned his Bachelor of Science in Physical Therapy from the University of Santo Tomas in Manila, Philippines, graduating in 2017. He holds an active New York Physical Therapist License and is CPR/BLS certified.',
+      'Ivan earned his Bachelor of Science in Physical Therapy from the University of Santo Tomas in Manila, Philippines, graduating in 2017. He is licensed as a Physical Therapist in New York and is CPR/BLS certified.',
       'Throughout his career, Ivan has developed extensive experience treating patients with gait and balance impairments, generalized weakness, mobility limitations, fall risk, and functional deficits associated with aging and various medical conditions. His treatment approach emphasizes functional rehabilitation, therapeutic exercise, balance training, fall prevention, transfer training, and patient education to help patients safely achieve their goals and improve their quality of life.',
       'Ivan has provided physical therapy services in both outpatient and home-based environments, allowing him to develop a comprehensive understanding of patients\' rehabilitation needs across different stages of recovery. He is committed to delivering compassionate care and creating individualized treatment plans that promote long-term success and independence.',
       'When working with patients, Ivan strives to build strong therapeutic relationships through clear communication, encouragement, and personalized care. His goal is to empower each patient to regain confidence in movement and maximize their functional potential.',
@@ -258,6 +292,11 @@ export const THERAPISTS: Therapist[] = [
       'Generalized weakness treatment',
       'Home health care',
       'Outpatient rehabilitation',
+      'Therapeutic activities',
+      'Patient assessment and reassessment',
+      'Home exercise program development',
+      'Patient and caregiver education',
+      'Care coordination',
     ],
     education: [
       'Bachelor of Science in Physical Therapy (2017), University of Santo Tomas, Manila, Philippines',
@@ -266,6 +305,12 @@ export const THERAPISTS: Therapist[] = [
       'Licensed Physical Therapist (New York)',
       'CPR/BLS Certified',
     ],
+    experience: [
+      'Physical Therapist, Luna Physical Therapy (from 2023)',
+      'Physical Therapist, Galleria Wellness Medical (from 2023)',
+      'Physical Therapist, Jinghua He Medical (2019–2023)',
+      'Physical Therapist, Restore Plus Physical Therapy (2019)',
+    ],
   },
   {
     id: '10',
@@ -273,6 +318,7 @@ export const THERAPISTS: Therapist[] = [
     name: 'Jason M. Zaragoza',
     credentials: 'PT, DPT',
     title: 'Doctor of Physical Therapy',
+    profession: 'Physical Therapist',
     serviceTypes: ['Physical Therapy (Clinic)', 'Physical Therapy (Home Visit)'],
     image: '/images/therapists/jason-zaragoza.jpeg',
     displayOrder: 10,
@@ -322,15 +368,17 @@ export const THERAPISTS: Therapist[] = [
     name: 'Julianne Magdalene E. Bendita',
     credentials: 'DPT',
     title: 'Doctor of Physical Therapy',
+    profession: 'Physical Therapist',
     serviceTypes: ['Physical Therapy (Clinic)', 'Physical Therapy (Home Visit)'],
     image: '/images/therapists/julianne-bendita.jpeg',
     displayOrder: 11,
     shortBio:
-      'Doctor of Physical Therapy with over 6 years of clinical experience specializing in orthopedic injuries, post-surgical recovery, and spine and joint dysfunction.',
+      'Doctor of Physical Therapy (Utica University, 2021); team leader at Quantum Physical Therapy\'s outpatient orthopedic clinic (2021–2024), with one-on-one home health experience at Luna Physical Therapy.',
     fullBio: [
+      'Dr. Julianne Magdalene E. Bendita, DPT, provides one-on-one physical therapy; her experience includes Luna Physical Therapy, PLLC (from 2024). From 2021 to 2024 she practiced at Quantum Physical Therapy, a high-volume outpatient orthopedic clinic, where she served as a team leader and treated a large post-operative caseload including cervical and lumbar spine surgeries, hip and knee replacements, and shoulder surgeries. She earned her DPT from Utica University (2021) and her BS in Physical Therapy from the University of the East – Ramon Magsaysay Memorial Medical Center (2017).',
       'Dr. Julianne Magdalene Bendita, DPT, is a dedicated physical therapist with over 6 years of clinical experience providing high-quality, patient-centered care in both outpatient orthopedic and one-on-one home health settings. She specializes in helping patients recover from orthopedic injuries, post-surgical conditions, spine and joint dysfunction, mobility limitations, and functional impairments to safely return to daily activities with greater confidence and independence.',
       'Dr. Bendita has extensive experience treating a wide range of musculoskeletal and post-operative conditions, including cervical and lumbar spine conditions, hip and knee replacements, shoulder dysfunction, generalized weakness, balance deficits, and mobility limitations. She utilizes evidence-based treatment approaches that include therapeutic exercise, neuromuscular re-education, manual therapy, pain management strategies, and individualized functional training tailored to each patient\'s goals.',
-      'Prior to joining NYC Home Rehab, Dr. Bendita worked in fast-paced orthopedic settings where she developed strong expertise in post-operative rehabilitation, functional restoration, and interdisciplinary collaboration with healthcare providers to optimize patient outcomes. She is known for her compassionate care, strong clinical reasoning, and ability to build meaningful patient relationships that encourage confidence, compliance, and long-term success.',
+      'Dr. Bendita has worked in a fast-paced outpatient orthopedic clinic, where she served as a team leader and developed strong expertise in post-operative rehabilitation, functional restoration, and interdisciplinary collaboration with orthopedic surgeons, chiropractors, occupational therapists, massage therapists, and acupuncturists. She is known for her compassionate care, strong clinical reasoning, and ability to build meaningful patient relationships that encourage confidence, compliance, and long-term success.',
       'Dr. Bendita earned her Doctor of Physical Therapy degree from Utica University in New York and her Bachelor of Science in Physical Therapy from the University of the East — Ramon Magsaysay Memorial Medical Center in Manila, Philippines.',
     ],
     specializations: [
@@ -349,17 +397,22 @@ export const THERAPISTS: Therapist[] = [
       'Pain management',
       'Functional training',
       'Balance deficit treatment',
+      'Patient education & home exercise programs',
+      'Functional outcome measurement & goal progression',
+      'EMR documentation',
+      'Regulatory & Medicare compliance',
     ],
     education: [
-      'Doctor of Physical Therapy (DPT), Utica University, New York',
-      'Bachelor of Science in Physical Therapy, University of the East — Ramon Magsaysay Memorial Medical Center, Manila, Philippines',
+      'Doctor of Physical Therapy (DPT, 2021), Utica University, New York',
+      'Bachelor of Science in Physical Therapy (2017), University of the East — Ramon Magsaysay Memorial Medical Center, Manila, Philippines',
     ],
-    certifications: ['Licensed Doctor of Physical Therapy'],
+    // Resume lists the DPT degree (see education) but no license entry.
+    certifications: [],
     experience: [
-      'Outpatient orthopedic settings',
-      'One-on-one home health care',
-      'Post-operative rehabilitation',
-      'Interdisciplinary healthcare collaboration',
+      'Physical Therapist, Luna Physical Therapy, PLLC — one-on-one home health care (from 2024)',
+      'Physical Therapist & Team Leader, Quantum Physical Therapy — outpatient orthopedic clinic (2021–2024)',
+      'Post-operative rehabilitation: cervical & lumbar spine surgery, hip & knee replacement, shoulder surgery',
+      'Interdisciplinary collaboration with orthopedic surgeons, chiropractors, OTs, massage therapists, and acupuncturists',
     ],
   },
   {
@@ -368,12 +421,14 @@ export const THERAPISTS: Therapist[] = [
     name: 'Ma. Agnes Rivera',
     credentials: 'PTRP, PT',
     title: 'Licensed Physical Therapist',
+    profession: 'Physical Therapist',
     serviceTypes: ['Physical Therapy (Home Visit)'],
     image: '/images/therapists/agnes-rivera.jpeg',
     displayOrder: 12,
     shortBio:
-      'New York licensed Physical Therapist providing skilled care in home-based and outpatient settings, specializing in neurological conditions, post-operative rehabilitation, and balance training.',
+      'New York Physical Therapist (Angeles University Foundation, 2017) with home-based and outpatient experience across New York City clinics beginning in 2021, including Luna Physical Therapy.',
     fullBio: [
+      'Ma. Agnes Rivera, PTRP, PT, began working as a Physical Therapist in New York in 2021. Her experience includes per diem home-based care with Luna Physical Therapy (from October 2023), treating mainly older adults, and outpatient care with RB Physical and Occupational Therapy PLLC / Jag Physical Therapy in Manhattan (from April 2023). She previously worked with MRNN Chiropractic on Long Island (No-Fault and Workers\' Compensation cases), Vertical Staffing in outpatient clinics across the Bronx, Queens, Manhattan, and Brooklyn, and Restore Plus Physical Therapy & Rehabilitation in Queens (2021). She graduated from Angeles University Foundation (BS Physical Therapy, 2017) and is BLS certified.',
       "Ma. Agnes Rivera, PTRP, PT is a New York licensed Physical Therapist with experience providing skilled care in both home-based and outpatient settings across New York City. She has treated a wide range of conditions including low back pain, neck pain (cervicalgia), post-operative rehabilitation, neurological conditions (including Parkinson's disease), stroke/CVA, generalized weakness, and balance/fall-risk concerns.",
       'Agnes specializes in developing individualized treatment plans focused on improving strength, mobility, gait mechanics, balance, and overall functional independence. Her treatment approach incorporates therapeutic exercise, therapeutic activities, neuromuscular re-education, manual therapy, and evidence-based modalities to support recovery and long-term movement confidence.',
       'With a strong commitment to patient education and safety, Agnes emphasizes home safety strategies, injury prevention, and practical functional training to help patients move better in daily life and achieve meaningful goals.',
@@ -395,16 +450,25 @@ export const THERAPISTS: Therapist[] = [
       'Home safety strategies',
       'Injury prevention',
       'Functional training',
+      'Muscular dystrophy, ALS, and dementia/Alzheimer\'s care',
+      'No-Fault and Workers\' Compensation cases',
+      'Modalities (electrical stimulation, ultrasound, laser)',
     ],
-    education: ['Bachelor of Science in Physical Therapy'],
+    education: [
+      'Bachelor of Science in Physical Therapy (2017), Angeles University Foundation, Pampanga, Philippines',
+    ],
     certifications: [
       'Licensed Physical Therapist (New York)',
       'Physical Therapist Registered Professional (PTRP)',
+      'Basic Life Support (BLS) Certified',
     ],
     experience: [
-      'Home-based physical therapy',
-      'Outpatient rehabilitation',
-      'New York City clinical settings',
+      'Per Diem Physical Therapist, Luna Physical Therapy — home-based care, Manhattan (from 2023)',
+      'Per Diem Physical Therapist, RB Physical and Occupational Therapy PLLC / Jag Physical Therapy — outpatient, Manhattan (from 2023)',
+      'Per Diem Physical Therapist, MRNN Chiropractic, PC — Long Island (2022–2023)',
+      'Per Diem Physical Therapist, Vertical Staffing — outpatient clinics in the Bronx, Queens, Manhattan, and Brooklyn (2021–2022)',
+      'Physical Therapist, Restore Plus Physical Therapy & Rehabilitation — Queens (2021)',
+      'Documentation in WebPT, Prompt EMR, and TheraOffice',
     ],
   },
   {
@@ -413,12 +477,14 @@ export const THERAPISTS: Therapist[] = [
     name: 'Rio Jus Pedro A. Espiritu II',
     credentials: 'PT, DPT',
     title: 'Doctor of Physical Therapy',
+    profession: 'Physical Therapist',
     serviceTypes: ['Physical Therapy (Clinic)', 'Physical Therapy (Home Visit)'],
     image: '/images/therapists/rio-espiritu.jpeg',
     displayOrder: 16,
     shortBio:
-      'Licensed Doctor of Physical Therapy with extensive experience in outpatient, home health, and multidisciplinary rehabilitation. Barbell Rehab certified for strength-based rehabilitation.',
+      'Doctor of Physical Therapy (University of Montana, 2021), registered in New York in 2018 and Barbell Rehab certified (2023); experience includes Vitality Health Medical and KINS home health.',
     fullBio: [
+      'Dr. Rio Jus Pedro A. Espiritu II, PT, DPT, began practicing in New York in 2019. His experience includes Vitality Health Medical (from March 2024) and home health with KINS (from June 2023), and he has worked across New York at practices including NY Acupuncture and Chiropractic, Rockefeller Health Medical, Merrick Physical Therapy, Best Physical Therapy Clinic (where he supervised PTAs and aides), and Williamsburg Physical Therapy. He holds a DPT from the University of Montana (2021) and a BS in Physical Therapy from Far Eastern University (2014), was registered by the New York State Board in 2018 and the Philippine Board in 2014, and earned Barbell Rehab certification in 2023.',
       'Dr. Rio Jus Pedro A. Espiritu II is a licensed Doctor of Physical Therapy with extensive experience in outpatient, home health, and multidisciplinary rehabilitation settings. He specializes in the treatment of musculoskeletal, neuromuscular, and post-surgical conditions using evidence-based, function-focused physical therapy.',
       'He has worked with a broad spectrum of patients across New York, including orthopedic injuries, chronic pain cases, sports-related conditions, geriatric mobility decline, balance and gait impairments, neurological conditions, and individuals recovering from surgery. His clinical approach emphasizes individualized care plans, targeted strengthening, mobility restoration, manual therapy, and patient education to improve independence, confidence, and long-term functional health.',
       'Throughout his career, Dr. Espiritu has collaborated closely with chiropractors, acupuncturists, and multidisciplinary medical teams to deliver integrated, whole-person rehabilitation. He is Barbell Rehab certified, enabling him to safely incorporate strength training principles into rehabilitation for patients at all fitness levels. He is also licensed both in New York and in the Philippines and has experience utilizing multiple EMR/documentation systems across diverse clinical settings.',
@@ -440,19 +506,321 @@ export const THERAPISTS: Therapist[] = [
       'Multidisciplinary care',
       'Patient education',
     ],
-    education: ['Doctor of Physical Therapy (DPT)'],
+    education: [
+      'Doctor of Physical Therapy (DPT, 2021), University of Montana',
+      'Bachelor of Science in Physical Therapy (2014), Far Eastern University – Dr. Nicanor Reyes Medical Foundation, Quezon City, Philippines',
+    ],
     certifications: [
-      'Licensed Doctor of Physical Therapy (New York)',
-      'Licensed Physical Therapist (Philippines)',
-      'Barbell Rehab Certified',
+      'Licensed Doctor of Physical Therapy (New York, registered 2018)',
+      'Licensed Physical Therapist (Philippines, 2014)',
+      'Barbell Rehab Certified (2023)',
     ],
     experience: [
-      'Outpatient rehabilitation',
-      'Home health care',
-      'Multidisciplinary rehabilitation settings',
-      'Collaboration with chiropractors',
-      'Collaboration with acupuncturists',
-      'Multi-EMR system proficiency',
+      'Physical Therapist, Vitality Health Medical (from 2024)',
+      'Physical Therapist, KINS home health (from 2023)',
+      'Physical Therapist, NY Acupuncture and Chiropractic — Manhattan (2023–2024)',
+      'Physical Therapist, Rockefeller Health Medical / Balanced Health Medical — Manhattan (2022–2023)',
+      'Physical Therapist, outpatient practice — Bronx & Richmond Hill (2021–2022)',
+      'Physical Therapist, Dosu Medical — Bronx and All Med Rehab Center — Queens (2020)',
+      'Physical Therapist (manual techniques), Merrick Physical Therapy — Long Island (2020)',
+      'Physical Therapist, Best Physical Therapy Clinic — Manhattan & Brooklyn, supervising PTAs and aides (2019–2020)',
+      'Physical Therapist, Williamsburg Physical Therapy — neuromuscular, musculoskeletal, sports, geriatric, and pediatric cases (2019)',
+    ],
+  },
+  {
+    id: '22',
+    slug: 'ken-sosa',
+    name: 'Ken Erbvin R. Sosa',
+    credentials: 'MOH, PT',
+    title: 'Licensed Physical Therapist | Master of Occupational Health',
+    profession: 'Physical Therapist',
+    serviceTypes: ['Physical Therapy'],
+    image: '/images/therapists/KEN ERBVIN R. SOSA, MOH, PT.png',
+    displayOrder: 17,
+    shortBio:
+      'Physical Therapist (UST, Top 8 board placer 2013) and Master of Occupational Health (UP Manila); former Chief PT for UST\'s UAAP athletic program, with New York in-home and outpatient experience.',
+    fullBio: [
+      'Ken Erbvin R. Sosa, MOH, PT, is a Physical Therapist licensed to practice in the United States and the Philippines. Ken brings experience across clinical practice, sports rehabilitation, and academic instruction, including in-home and outpatient physical therapy in New York.',
+      'In the Philippines, Ken served as Chief Physical Therapist for the University of Santo Tomas athletic program in the University Athletic Association of the Philippines (UAAP), after earlier serving as its Physical Therapy Supervisor, and also worked as a staff physical therapist in an outpatient clinic and as a home care physical therapist in Manila.',
+      'Ken earned a Bachelor of Science in Physical Therapy from the University of Santo Tomas as a Dean\'s Lister and placed in the Top 8 of the 2013 Philippine Physical Therapy Licensure Examination, followed by a Master of Occupational Health from the University of the Philippines Manila (2017). His resume lists Arcadia University\'s Transitional Doctor of Physical Therapy program as ongoing in 2026.',
+      'An experienced educator, Ken taught at the University of Santo Tomas College of Rehabilitation Sciences as a Physical Therapy Instructor and later as an Assistant Professor, and has co-authored published research on student-athlete training, telerehabilitation, and work-from-home musculoskeletal pain.',
+    ],
+    specializations: [
+      'Sports rehabilitation',
+      'Outpatient physical therapy',
+      'In-home physical therapy',
+      'Occupational health',
+      'Human movement assessment',
+    ],
+    education: [
+      'Transitional Doctor of Physical Therapy, Arcadia University (listed as ongoing, 2026)',
+      'Master of Occupational Health (2017), University of the Philippines Manila',
+      'Bachelor of Science in Physical Therapy (2013), University of Santo Tomas, Manila — Dean\'s Lister',
+    ],
+    certifications: [
+      'Passed the National Physical Therapy Examination (NPTE)',
+      'Licensed Physical Therapist (Philippines) — Top 8, 2013 Philippine Licensure Examination',
+      'Basic Life Support (BLS) Provider',
+      'Human Movement Specialist Certification, Brookbush Institute',
+    ],
+    experience: [
+      'Physical Therapy Staff, YAI Premier Healthcare — Bronx (from January 2023)',
+      'In-Home Physical Therapist, LUNA In-Home Physical Therapy (from January 2023)',
+      'Chief Physical Therapist, UAAP – University of Santo Tomas (2017–2022)',
+      'Physical Therapy Supervisor, UAAP – University of Santo Tomas (2015–2017)',
+      'Staff Physical Therapist, HealthHub Physical Therapy Clinic (2013–2017)',
+      'Home Care Physical Therapist — Manila, Philippines (2013–2019)',
+    ],
+    teaching: [
+      'Assistant Professor, University of Santo Tomas College of Rehabilitation Sciences',
+      'Physical Therapy Instructor, University of Santo Tomas',
+      'E-Learning Specialist, College of Rehabilitation Sciences',
+      'Co-author of published research on telerehabilitation and musculoskeletal pain',
+    ],
+  },
+  {
+    id: '18',
+    slug: 'angelica-japos',
+    name: 'Maria Angelica F. Japos',
+    credentials: 'PT, DPT',
+    title: 'Doctor of Physical Therapy',
+    profession: 'Physical Therapist',
+    serviceTypes: ['Physical Therapy'],
+    image: '/images/therapists/Maria Angelica F. Japos, PT, DPT.png',
+    displayOrder: 18,
+    shortBio:
+      'Doctor of Physical Therapy (Arcadia University, 2020); New York experience beginning in 2017 includes Yellowstone Physical Therapy and NYC Chiropractic, Physical Therapy & Acupuncture PLLC.',
+    fullBio: [
+      'Dr. Maria Angelica F. Japos, PT, DPT, began practicing as a Physical Therapist in New York in 2017. Her experience includes Rebekah Rehab Extended Care Center in the Bronx, Comprehensive Center for Rehab in Manhattan, Yellowstone Physical Therapy in Woodhaven, and NYC Chiropractic, Physical Therapy & Acupuncture PLLC. She earned her DPT from Arcadia University (2020) and her BS in Physical Therapy from Silliman University (2014), passed the Philippine PT licensure exam (2014), TOEFL (2015), and the NPTE (2016).',
+      'Dr. Maria Angelica F. Japos, PT, DPT, is a physical therapist dedicated to helping people with impairments and disabilities reach their functional goals. This clinical work centers on evaluating function, gait, and range of motion, tracking each patient\'s progress, and designing exercise programs matched to their specific goals.',
+      'In New York, Dr. Japos has practiced as a Physical Therapist in outpatient clinics, an extended-care rehabilitation center, and a multidisciplinary practice offering chiropractic, physical therapy, and acupuncture services. Earlier, Dr. Japos practiced musculoskeletal and neurological rehabilitation as a Physical Therapist in Cebu, Philippines.',
+      'Dr. Japos earned a Doctor of Physical Therapy from Arcadia University and a Bachelor of Science in Physical Therapy from Silliman University in the Philippines. Clinical training included musculoskeletal, neurological, and pediatric rehabilitation rotations at hospitals and centers across the Philippines.',
+    ],
+    specializations: [
+      'Musculoskeletal rehabilitation',
+      'Neurological rehabilitation',
+      'Gait and functional analysis',
+      'Range of motion assessment',
+      'Individualized exercise programs',
+    ],
+    education: [
+      'Doctor of Physical Therapy (2020), Arcadia University, Glenside, PA',
+      'Bachelor of Science in Physical Therapy (2014), Silliman University, Dumaguete City, Philippines',
+    ],
+    certifications: [
+      'Passed the National Physical Therapy Examination (NPTE), 2016',
+      'Passed the Philippine Physical Therapy Licensure Examination, 2014',
+      'TOEFL — passed, 2015',
+      'Basic Life Support training, 2012',
+    ],
+    experience: [
+      'Physical Therapist, NYC Chiropractic, Physical Therapy & Acupuncture PLLC — Manhattan (from 2018)',
+      'Physical Therapist, Yellowstone Physical Therapy — Woodhaven (from 2018)',
+      'Physical Therapist, physician practice — South Richmond Hill (from 2018)',
+      'Physical Therapist, Comprehensive Center for Rehab — Manhattan (from 2017)',
+      'Physical Therapist, Rebekah Rehab Extended Care Center — Bronx (2017–2018)',
+      'Physical Therapist, Visayas Community Medical Center — musculoskeletal/neurological rehabilitation (2015–2016)',
+      'Clinical internships in musculoskeletal, neurological, and pediatric rehabilitation at six Philippine hospitals and centers (2013–2014)',
+    ],
+  },
+  {
+    id: '19',
+    slug: 'mikaella-gindap',
+    name: 'Mikaella Janine Gindap',
+    credentials: 'PTA',
+    title: 'Licensed Physical Therapist Assistant',
+    profession: 'Physical Therapist Assistant',
+    serviceTypes: ['Physical Therapy'],
+    image: '/images/therapists/Mikaella Janine Gindap, PTA.png',
+    displayOrder: 19,
+    shortBio:
+      'New York licensed PTA and PTRP (Riverside College, BS Physical Therapy 2022); experience includes Northwell STARS as a PTA (from January 2024) in outpatient and inpatient rehab.',
+    fullBio: [
+      'Mikaella Janine Gindap is a Licensed Physical Therapist Assistant in New York State and a Physical Therapist Registered in the Philippines (PTRP). Dependable and hard-working, Mikaella is compassionate yet motivating in guiding patients toward their therapeutic goals.',
+      'Working under the supervision of licensed physical therapists, Mikaella carries out treatment plans that include therapeutic exercise, gait training, balance activities, and functional mobility training. Mikaella uses modalities such as ultrasound, electrical stimulation, heat, and cold therapy to reduce pain and improve mobility, and monitors and documents each patient\'s response to treatment.',
+      'Mikaella also educates patients and caregivers on home exercise programs, safety techniques, and proper body mechanics. Before practicing as a PTA, Mikaella worked as a rehabilitation services aide in outpatient physical, occupational, and hand therapy settings, and earned a Bachelor of Science in Physical Therapy from Riverside College.',
+    ],
+    specializations: [
+      'Therapeutic exercise',
+      'Gait training',
+      'Balance activities',
+      'Functional mobility',
+      'Therapeutic modalities',
+      'Home exercise programs',
+      'Patient and caregiver education',
+      'Safe patient handling',
+    ],
+    education: ['Bachelor of Science in Physical Therapy (2022), Riverside College, Philippines'],
+    certifications: [
+      'Licensed Physical Therapist Assistant (New York State)',
+      'Physical Therapist Registered in the Philippines (PTRP)',
+    ],
+    experience: [
+      'Physical Therapist Assistant, Northwell STARS (from January 2024)',
+      'Rehabilitation Services Aide, Northwell STARS (2023)',
+      'Rehabilitation Services Aide, Precision Rehab Occupational, Physical and Hand Therapy (2023–2024)',
+      'Rehabilitation Services Aide, Reddy Care Physical and Occupational Therapy (2023)',
+    ],
+  },
+  {
+    id: '20',
+    slug: 'kisarne-balbuena',
+    name: 'Kisarne Louise S. Balbuena',
+    credentials: 'PTA',
+    title: 'Licensed Physical Therapist Assistant',
+    profession: 'Physical Therapist Assistant',
+    serviceTypes: ['Physical Therapy'],
+    displayOrder: 20,
+    shortBio:
+      'New York licensed PTA and registered PT in the Philippines (Cebu Doctors\' University, 2016); experience includes Pro Form Physical Therapy and a Philippine military hospital.',
+    fullBio: [
+      'Kisarne Louise S. Balbuena, PTA, is a New York Licensed Physical Therapist Assistant and a Registered Physical Therapist in the Philippines, collaborating with the physical therapy team to help patients reach their functional goals and improve their quality of life.',
+      'In the Philippines, Kisarne worked as a licensed Physical Therapist at a military hospital, evaluating and treating neuromuscular, musculoskeletal, and post-operative conditions, and provided home-based physical therapy for patients without access to outpatient or hospital care. That caseload included stroke, total hip replacement, frozen shoulder, carpal tunnel syndrome, Bell\'s palsy, cerebral palsy, and spinal cord injury. Kisarne also served as a Physical Therapy Clinical Instructor at Cebu Doctors\' University.',
+      'In New York, Kisarne has worked as an exercise physiologist in an outpatient physical therapy practice, planning and evaluating individualized exercise programs, including for people with chronic conditions such as heart disease, diabetes, and COPD. Kisarne earned a Bachelor of Science in Physical Therapy from Cebu Doctors\' University and has completed training in muscle energy technique, Kinesio taping, Pilates, and manual therapy for the shoulder.',
+    ],
+    specializations: [
+      'Neuromuscular and musculoskeletal rehabilitation',
+      'Post-operative rehabilitation',
+      'Stroke rehabilitation',
+      'Home-based physical therapy',
+      'Exercise programming for chronic conditions',
+      'Low back disorders',
+    ],
+    education: [
+      'Bachelor of Science in Physical Therapy (2016), Cebu Doctors\' University, Philippines',
+    ],
+    certifications: [
+      'New York Licensed Physical Therapist Assistant',
+      'Registered Physical Therapist (Philippines)',
+      'Training: Muscle Energy Technique',
+      'Training: Kinesio Taping Method (Basic Concepts)',
+      'Training: Clinical Practice Guidelines for Low Back Disorders and Stroke',
+      'Training: Manual Therapy Techniques for the Shoulder',
+      'Pilates Workshop',
+    ],
+    experience: [
+      'Exercise Physiologist, Pro Form Physical Therapy — Bronx (from December 2023)',
+      'Licensed Physical Therapist & Clinical Instructor, Camp Lapu-Lapu Station Hospital, Philippines (2016–2018)',
+      'Physical Therapist, Balbuena Homecare Physical Therapy, Philippines (2016–2019)',
+      'Physical Therapy Clinical Instructor, Cebu Doctors\' University (2018–2019)',
+    ],
+    teaching: ['Physical Therapy Clinical Instructor, Cebu Doctors\' University'],
+  },
+  {
+    id: '21',
+    slug: 'gilberto-rivera',
+    name: 'Gilberto Andres Rivera',
+    credentials: 'LMT',
+    title: 'Licensed Massage Therapist',
+    profession: 'Licensed Massage Therapist',
+    serviceTypes: ['Massage Therapy'],
+    image: '/images/therapists/Gilberto Andres Rivera, LMT.png',
+    displayOrder: 21,
+    shortBio:
+      'Licensed Massage Therapist (AAS, Queensborough Community College, 2020) trained in deep tissue, myofascial release, shiatsu, Thai, and hot stone techniques. Native Spanish speaker.',
+    fullBio: [
+      'Gilberto Andres Rivera is a Licensed Massage Therapist at NYC Home Rehab Physical Therapy PLLC. He earned his Associate of Applied Science in Massage Therapy from Queensborough Community College in 2020 and brings experience working alongside physical therapists in a rehabilitation setting.',
+      'His training includes deep tissue massage, myofascial release, shiatsu, Thai massage, and hot stone therapy. He individualizes each session to address muscular tension, promote relaxation, and support comfortable movement, complementing each patient\'s rehabilitation and wellness goals.',
+      'Andres emphasizes attentive listening, clear communication, and patient comfort. As a native Spanish speaker, he also helps Spanish-speaking patients feel informed and supported throughout their care.',
+    ],
+    specializations: [
+      'Deep tissue massage',
+      'Myofascial release',
+      'Shiatsu',
+      'Thai massage',
+      'Hot stone therapy',
+      'Massage to complement rehabilitation',
+    ],
+    education: [
+      'Associate of Applied Science in Massage Therapy (2020), Queensborough Community College',
+    ],
+    certifications: ['Licensed Massage Therapist (LMT)'],
+    languages: ['English', 'Spanish'],
+  },
+  {
+    id: '17',
+    slug: 'jonathan-choi',
+    name: 'Jonathan Choi',
+    credentials: 'LMT',
+    title: 'Licensed Massage Therapist',
+    profession: 'Licensed Massage Therapist',
+    serviceTypes: ['Massage Therapy'],
+    image: '/images/therapists/jonathan-choi.jpeg',
+    locations: ['midtown-manhattan'],
+    availability: [
+      { day: 'Monday', hours: '11:00 AM – 8:00 PM' },
+      { day: 'Wednesday', hours: '11:00 AM – 7:00 PM' },
+    ],
+    insuranceNote:
+      'Insurance coverage may be available for eligible massage therapy services. Coverage and benefits vary by plan and must be verified before treatment. Please contact our office or your insurance provider to confirm your benefits and eligibility.',
+    displayOrder: 22,
+    shortBio:
+      'New York State LMT (Swedish Institute; New Wave Myotherapy Academy) who began practicing in 2008; clinical massage experience includes Rockefeller Health Medical and Balanced Health Chiropractic.',
+    fullBio: [
+      'Jonathan Choi is a New York State Licensed Massage Therapist who began practicing massage therapy in 2008, with clinical work focused on pain management to support recovery from surgery and from work- and sports-related injuries.',
+      'As a clinical massage therapist in medical and chiropractic practices, Jonathan has worked alongside physical therapists, acupuncturists, and chiropractors to provide comprehensive care for patients on their way to recovery. Jonathan consults with each client about their needs and recommends stretches to perform at home to address mobility issues.',
+      'Jonathan\'s background also includes several years at a fitness club, working with personal trainers and their clients on exercise-related injuries and pain relief, as well as lead therapist roles in luxury hotel spas. Jonathan trained at the Swedish Institute of Massage and New Wave Myotherapy Academy.',
+    ],
+    specializations: [
+      'Clinical massage therapy',
+      'Pain management',
+      'Post-surgical recovery support',
+      'Work and sports injury recovery',
+      'Home stretching recommendations',
+    ],
+    education: [
+      'Swedish Institute of Massage (2003–2004)',
+      'New Wave Myotherapy Academy (2006–2007)',
+    ],
+    certifications: ['New York State Licensed Massage Therapist'],
+    experience: [
+      'Rockefeller Health Medical (from 2017)',
+      'Clinical Massage Therapist, NuView Health Medical (2017–2025)',
+      'Clinical Massage Therapist, Balanced Health Chiropractic — with physical therapists, acupuncturists, and chiropractors (2017–2024)',
+      'Clinical Massage Therapist, Laser-Esthetics (2014–2019)',
+      'Massage Therapist, Equinox Fitness Club — alongside personal trainers (2009–2015)',
+      'Lead Therapist, Hotel Plaza Athénée (2010–2014)',
+      'Lead Therapist, The Benjamin Hotel (2008–2009)',
+      'Assistant Director, Aura Wellness Spa (2007–2008)',
+    ],
+  },
+  {
+    id: '23',
+    slug: 'qipu-li',
+    name: 'Qipu Li',
+    credentials: 'L.Ac.',
+    title: 'Licensed Acupuncturist',
+    profession: 'Licensed Acupuncturist',
+    serviceTypes: ['Acupuncture'],
+    image: '/images/therapists/Qipu Li   (Licensed Acupuncturist).png',
+    displayOrder: 23,
+    shortBio:
+      'Licensed Acupuncturist with bachelor\'s and master\'s degrees in acupuncture (New York College of Health Professions, 2024); experience includes ACA Bayside Acupuncture. Fluent in Chinese and English.',
+    fullBio: [
+      'Qipu Li is a Licensed Acupuncturist who performs acupuncture treatments based on individualized treatment plans. Each course of care begins with a thorough patient intake, health history review, and clinical assessment.',
+      'Qipu educates patients on their treatment plans, lifestyle modifications, and self-care strategies, documents progress in electronic medical records, and collaborates with other healthcare providers to deliver high-quality care. Qipu is committed to HIPAA compliance and clinic safety standards.',
+      'Qipu earned bachelor\'s and master\'s degrees in acupuncture from the New York College of Health Professions and an associate degree in psychology from LaGuardia Community College. Before practicing acupuncture, Qipu gained healthcare experience in a pain clinic, a pharmacy, and a pediatric medical practice. Qipu is fluent in Chinese and English.',
+    ],
+    specializations: [
+      'Acupuncture',
+      'Individualized treatment planning',
+      'Patient intake and health history review',
+      'Lifestyle and self-care education',
+    ],
+    education: [
+      'Bachelor\'s and Master\'s Degrees in Acupuncture (2024), New York College of Health Professions',
+      'Associate Degree in Psychology (2021), LaGuardia Community College',
+    ],
+    certifications: ['Licensed Acupuncturist (L.Ac.)'],
+    languages: ['Chinese', 'English'],
+    experience: [
+      'ACA Bayside Acupuncture P.C. — Bayside (from November 2024)',
+      'Assistant Manager, GuoYi Pain Clinic — Flushing (2022–2024)',
+      'Pharmacist Assistant, Canal Pharmacy — Manhattan (2023–2024)',
+      'Front Desk, AAPLUS Medical PLLC pediatric clinic — Flushing (2021–2022)',
     ],
   },
 ]
+
+/** Providers shown publicly (roster, new reviews, chat). */
+export const ACTIVE_THERAPISTS: Therapist[] = THERAPISTS.filter((t) => t.active !== false)

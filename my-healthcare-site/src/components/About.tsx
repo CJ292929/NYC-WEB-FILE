@@ -111,8 +111,8 @@ export default function About() {
               transition={{ duration: 0.5, delay: 0.4 }}
               className="absolute -bottom-6 right-0 md:-right-6 bg-white/95 backdrop-blur-lg rounded-2xl shadow-2xl p-5 border border-accent-200 max-w-[220px]"
             >
-              <div className="text-3xl font-black text-primary-600 leading-none">15+</div>
-              <div className="text-sm text-gray-500 mt-1 font-medium">Licensed Therapists on Staff</div>
+              <div className="text-xl font-black text-primary-600 leading-tight">Meet our care team</div>
+              <div className="text-sm text-gray-500 mt-1 font-medium">Physical therapy, massage &amp; acupuncture</div>
             </motion.div>
 
             <div className="absolute -top-4 -left-4 w-24 h-24 bg-accent-100 rounded-2xl -z-10" />
@@ -149,7 +149,7 @@ export default function About() {
             <p className="text-gray-600 leading-relaxed">
               Our hybrid care model means you can start treatment in your home and transition to
               one of our three NYC clinic locations in Midtown Manhattan, Woodside, or Astoria as
-              you progress. With a team of 15+ licensed therapists, we serve Manhattan, Brooklyn, and Queens —
+              you progress. With our care team, we serve Manhattan, Brooklyn, and Queens —
               offer 21+ specialized services tailored to your condition and recovery goals.
             </p>
 

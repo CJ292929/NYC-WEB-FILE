@@ -26,6 +26,13 @@ export interface Service {
   relatedServices: string[]
   /** When set, renders a prominent location-restriction notice on the service page. */
   clinicNote?: string
+  /** When set, overrides the default "Medicare & Most Plans" insurance line with this note. */
+  insuranceNote?: string
+  /** Provider slugs (from THERAPISTS) associated with this service. */
+  providers?: string[]
+  /** Optional SEO overrides. Falls back to `${name} | NYC Home Rehab Physical Therapy` / shortDescription. */
+  metaTitle?: string
+  metaDescription?: string
 }
 
 export const SERVICES: Service[] = [
@@ -491,7 +498,67 @@ export const SERVICES: Service[] = [
           'No. Medical massage is clinically directed, targeting specific conditions with measurable outcomes. It is performed by a licensed physical therapist as part of a treatment protocol.',
       },
     ],
-    relatedServices: ['myofascial-release', 'manual-therapy', 'active-release-technique'],
+    relatedServices: ['myofascial-release', 'manual-therapy', 'massage-therapy'],
+  },
+  {
+    slug: 'massage-therapy',
+    name: 'Massage Therapy',
+    category: 'Manual Techniques',
+    image: '/images/services/medical-massage.jpeg',
+    clinicNote:
+      'Massage Therapy with Jonathan Choi, LMT is available exclusively at our Midtown Manhattan clinic (25 W 45th St, Suite 507), Monday 11:00 AM – 8:00 PM and Wednesday 11:00 AM – 7:00 PM. It is not currently offered at our Woodside or Astoria / Long Island City locations, or through Brooklyn in-home services.',
+    insuranceNote:
+      'Insurance coverage may be available for eligible services. Coverage and benefits vary by plan and must be verified before treatment. Please contact our office or your insurance provider to confirm your benefits and eligibility.',
+    providers: ['jonathan-choi'],
+    metaTitle: 'Massage Therapy NYC | Licensed Massage Therapist Midtown Manhattan',
+    metaDescription:
+      'Clinical and therapeutic massage therapy with Jonathan Choi, LMT, at NYC Home Rehab in Midtown Manhattan. Supports recovery, mobility, and pain management. Mondays & Wednesdays.',
+    shortDescription:
+      'Clinical and therapeutic massage designed to support recovery, reduce muscle tension, improve mobility, and complement your rehabilitation plan.',
+    fullDescription: [
+      'Massage Therapy at NYC Home Rehab Physical Therapy is provided by Jonathan Choi, a New York State Licensed Massage Therapist with nearly two decades of experience in clinical massage therapy, injury recovery, pain management, and wellness.',
+      'Jonathan has worked alongside physical therapists, chiropractors, acupuncturists, physicians, and fitness professionals, helping patients manage pain, improve mobility, and recover from sports injuries, work-related injuries, surgery, and other musculoskeletal conditions. His approach is individualized and focused on each patient\'s specific needs and goals.',
+      'Massage therapy sessions are designed to work alongside your physical therapy plan of care — supporting recovery, reducing muscle tension, improving mobility, and helping you return to the activities you enjoy.',
+    ],
+    benefits: [
+      'Helps reduce muscle tension and tightness',
+      'Supports improved mobility and range of motion',
+      'May support recovery from sports and work-related injuries',
+      'Complements pain management as part of a broader treatment plan',
+      'Supports post-surgical recovery where appropriate',
+      'Individualized treatment focused on your specific goals',
+    ],
+    whoIsItFor: [
+      'Patients recovering from sports or work-related injuries',
+      'Individuals managing muscle tension or chronic tightness',
+      'Patients supporting a post-surgical recovery plan, where appropriate',
+      'Anyone looking to complement their physical therapy with clinical massage',
+      'Individuals interested in wellness-focused massage as part of ongoing care',
+    ],
+    duration: '30–60 minutes',
+    faqs: [
+      {
+        question: 'Who provides massage therapy at NYC Home Rehab?',
+        answer:
+          'Massage Therapy is provided by Jonathan Choi, LMT, a New York State Licensed Massage Therapist with nearly two decades of clinical experience, available at our Midtown Manhattan clinic on Mondays (11:00 AM – 8:00 PM) and Wednesdays (11:00 AM – 7:00 PM).',
+      },
+      {
+        question: 'Where is massage therapy available?',
+        answer:
+          'Massage Therapy with Jonathan Choi is currently available exclusively at our Midtown Manhattan clinic. It is not offered at our Woodside or Astoria / Long Island City locations at this time.',
+      },
+      {
+        question: 'Does insurance cover massage therapy?',
+        answer:
+          'Insurance coverage may be available for eligible services, but coverage and benefits vary by plan and must be verified before treatment. Please contact our office or your insurance provider to confirm your benefits and eligibility.',
+      },
+      {
+        question: 'Is massage therapy the same as medical massage performed by a physical therapist?',
+        answer:
+          'They are related but distinct services. Medical massage is performed by a licensed physical therapist as part of a clinical treatment protocol. Massage Therapy is performed by Jonathan Choi, our Licensed Massage Therapist, and is designed to complement your overall rehabilitation and wellness plan.',
+      },
+    ],
+    relatedServices: ['medical-massage', 'myofascial-release', 'manual-therapy'],
   },
   {
     slug: 'myofascial-release',

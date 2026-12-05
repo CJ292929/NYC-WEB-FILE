@@ -27,6 +27,7 @@ const SERVICE_IMAGES: Record<string, string> = {
   'Spinal Decompression / Traction':     '/images/services/spinal-decompression.jpeg',
   'Spinal Manipulation & Mobilization':  '/images/services/spinal-manipulation.jpeg',
   'Medical Massage':                     '/images/services/medical-massage.jpeg',
+  'Massage Therapy':                     '/images/services/medical-massage.jpeg',
   'Acupuncture':                         '/images/services/acupuncture.jpeg',
   'Pelvic Floor Vitality Program':       '/images/services/pelvic-floor-vitality.jpeg',
   'Adjustments':                         '/images/services/adjustments.jpeg',
@@ -208,13 +209,22 @@ const PLACEHOLDER_SERVICES: ServiceData[] = [
     display_order: 19,
   },
   {
+    title: 'Massage Therapy',
+    description:
+      'Clinical and therapeutic massage with Jonathan Choi, LMT, designed to support recovery, reduce muscle tension, and improve mobility. Available at our Midtown Manhattan location.',
+    icon: 'Heart',
+    image_url: '/images/services/medical-massage.jpeg',
+    is_active: true,
+    display_order: 20,
+  },
+  {
     title: 'Adjustments',
     description:
       'Restoring proper joint alignment and improving mobility through precise chiropractic-style adjustments performed by our licensed physical therapists.',
     icon: 'RotateCcw',
     image_url: '/images/services/adjustments.jpeg',
     is_active: true,
-    display_order: 20,
+    display_order: 21,
   },
   {
     title: 'Home Exercise Program (HEP)',
@@ -223,7 +233,7 @@ const PLACEHOLDER_SERVICES: ServiceData[] = [
     icon: 'Dumbbell',
     image_url: '/images/services/home-exercise-program.jpeg',
     is_active: true,
-    display_order: 21,
+    display_order: 22,
   },
 ]
 
@@ -358,7 +368,7 @@ export default function Services() {
           className="text-center max-w-2xl mx-auto mb-12"
         >
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold text-primary-700 mb-4 tracking-tight">
-            <span className="text-accent-700">21+</span> Specialized Physical
+            <span className="text-accent-700">22+</span> Specialized Physical
             <br />
             <span className="italic">Therapy Services</span>
           </h2>

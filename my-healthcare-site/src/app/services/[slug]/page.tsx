@@ -15,8 +15,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const service = getServiceBySlug(params.slug)
   if (!service) return {}
   return {
-    title: `${service.name} | NYC Home Rehab Physical Therapy`,
-    description: service.shortDescription,
+    title: service.metaTitle ?? `${service.name} | NYC Home Rehab Physical Therapy`,
+    description: service.metaDescription ?? service.shortDescription,
   }
 }
 

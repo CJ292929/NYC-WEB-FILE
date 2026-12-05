@@ -7,7 +7,7 @@ import { Star, ArrowRight } from 'lucide-react'
 import BookNowButton from '@/components/BookNowButton'
 import BookingModal from '@/components/BookingModal'
 import TherapistModal from '@/components/therapists/TherapistModal'
-import { THERAPISTS, type Therapist } from '@/data/therapists'
+import { ACTIVE_THERAPISTS, type Therapist } from '@/data/therapists'
 
 const STATS = [
   { stat: '16+', label: 'Therapists' },
@@ -25,7 +25,7 @@ export default function TherapistsClient() {
   const [selectedTherapist, setSelectedTherapist] = useState<Therapist | null>(null)
   const [bookingOpen, setBookingOpen] = useState(false)
 
-  const sorted = [...THERAPISTS].sort((a, b) => a.displayOrder - b.displayOrder)
+  const sorted = [...ACTIVE_THERAPISTS].sort((a, b) => a.displayOrder - b.displayOrder)
 
   return (
     <div className="pt-16">
@@ -131,14 +131,19 @@ export default function TherapistsClient() {
                 className="bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl hover:shadow-primary-900/8 hover:-translate-y-1 hover:border-accent-200 transition-all duration-300 group flex flex-col h-full"
               >
                 {/* Photo — 4/5 aspect ratio, cream gradient bg */}
-                <div className="relative aspect-[4/5] bg-gradient-to-br from-accent-50 to-cream overflow-hidden flex-shrink-0">
-                  <Image
-                    src={therapist.image}
-                    alt={`${therapist.name}, Physical Therapist at NYC Home Rehab`}
-                    fill
-                    className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
-                  />
+                <div
+                  className="relative aspect-[4/5] bg-gradient-to-br from-accent-50 to-cream overflow-hidden flex-shrink-0"
+                  aria-hidden={therapist.image ? undefined : true}
+                >
+                  {therapist.image && (
+                    <Image
+                      src={therapist.image}
+                      alt={`Portrait of ${therapist.name}, ${therapist.profession} at NYC Home Rehab`}
+                      fill
+                      className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
+                    />
+                  )}
                   {therapist.isFounder && (
                     <div className="absolute top-3 left-3 z-10 flex items-center gap-1 px-2.5 py-1 bg-accent-500 rounded-full shadow-md shadow-accent-500/30">
                       <Star size={10} fill="currentColor" className="text-primary-700" aria-hidden />
@@ -147,7 +152,9 @@ export default function TherapistsClient() {
                       </span>
                     </div>
                   )}
-                  <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-primary-900/30 to-transparent pointer-events-none" />
+                  {therapist.image && (
+                    <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-primary-900/30 to-transparent pointer-events-none" />
+                  )}
                 </div>
 
                 {/* Content — flat mt-* structure, no wrapper divs */}
@@ -156,13 +163,19 @@ export default function TherapistsClient() {
                     {therapist.name}
                   </h2>
 
-                  <p className="text-[11px] font-semibold text-accent-700 uppercase tracking-wider mt-0.5">
+                  <p className="text-[11px] font-semibold text-accent-700 tracking-wider mt-0.5">
                     {therapist.credentials}
                   </p>
 
                   <p className="text-xs text-gray-500 leading-snug line-clamp-2 mt-1.5">
                     {therapist.title}
                   </p>
+
+                  {therapist.locations && therapist.locations.length > 0 && (
+                    <p className="text-[10px] font-semibold text-primary-600 mt-1">
+                      Midtown Manhattan Only
+                    </p>
+                  )}
 
                   <div className="flex flex-wrap gap-1 mt-2">
                     {therapist.serviceTypes.slice(0, 3).map((type) => (

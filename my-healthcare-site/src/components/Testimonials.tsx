@@ -15,7 +15,8 @@ import {
   Filter,
 } from 'lucide-react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { THERAPISTS } from '@/data/therapists'
+import { THERAPISTS, ACTIVE_THERAPISTS } from '@/data/therapists'
+import { providerLabel, resolveReviewProvider, reviewProviderDisplay } from '@/lib/providerNames'
 import type { ReviewSource } from '@/types/review'
 
 // ─── Types ──────────────────────────────────────────────────────────────────
@@ -38,16 +39,16 @@ type SortOption = 'relevant' | 'newest' | 'oldest' | 'highest' | 'lowest'
 
 const REVIEWS_PER_PAGE = 10
 
-const LEAVE_REVIEW_PROVIDERS = [...THERAPISTS]
-  .sort((a, b) => a.displayOrder - b.displayOrder)
-  .map((t) => `${t.name}, ${t.credentials}`)
+const SORTED_THERAPISTS = [...THERAPISTS].sort((a, b) => a.displayOrder - b.displayOrder)
 
-const FILTER_PROVIDERS = [
-  'All Providers',
-  ...[...THERAPISTS]
-    .sort((a, b) => a.displayOrder - b.displayOrder)
-    .map((t) => `Dr. ${t.name}, ${t.credentials}`),
-]
+const LEAVE_REVIEW_PROVIDERS = SORTED_THERAPISTS.filter((t) => ACTIVE_THERAPISTS.includes(t)).map(providerLabel)
+
+const ALL_PROVIDERS = 'All Providers'
+
+const FILTER_PROVIDERS = [ALL_PROVIDERS, ...SORTED_THERAPISTS.map(providerLabel)]
+
+/** Filter label → stable therapist id (reviews are matched by resolved id). */
+const FILTER_LABEL_TO_ID = new Map(SORTED_THERAPISTS.map((t) => [providerLabel(t), t.id]))
 
 const MONTHS: Record<string, number> = {
   January: 1, February: 2, March: 3, April: 4,
@@ -164,7 +165,7 @@ function ReviewCard({ review }: { review: ParsedReview }) {
               {review.name}
             </div>
             <div className="text-xs text-primary-500 leading-tight mt-0.5 truncate">
-              {review.provider.replace(/^Dr\. /, '')}
+              {reviewProviderDisplay(review.provider)}
             </div>
           </div>
         </div>
@@ -299,7 +300,7 @@ function LeaveReviewModal({
 
     const review: ParsedReview = {
       id: `local-${Date.now()}`,
-      provider: `Dr. ${provider}`,
+      provider,
       comment: fullComment,
       name: name.trim() || 'Anonymous',
       date: dateStr,
@@ -323,7 +324,7 @@ function LeaveReviewModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Leave a Review"
@@ -553,7 +554,7 @@ export default function Testimonials() {
   const [reviews, setReviews] = useState<ParsedReview[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
-  const [providerFilter, setProviderFilter] = useState('All Providers')
+  const [providerFilter, setProviderFilter] = useState(ALL_PROVIDERS)
   const [sort, setSort] = useState<SortOption>('relevant')
   const [page, setPage] = useState(1)
   const [showModal, setShowModal] = useState(false)
@@ -581,8 +582,9 @@ export default function Testimonials() {
   const filtered = useMemo(() => {
     let result = reviews
 
-    if (providerFilter !== 'All Providers') {
-      result = result.filter((r) => r.provider === providerFilter)
+    if (providerFilter !== ALL_PROVIDERS) {
+      const id = FILTER_LABEL_TO_ID.get(providerFilter)
+      result = result.filter((r) => resolveReviewProvider(r.provider)?.id === id)
     }
 
     if (search.trim()) {
@@ -591,6 +593,7 @@ export default function Testimonials() {
         (r) =>
           r.comment.toLowerCase().includes(q) ||
           r.provider.toLowerCase().includes(q) ||
+          reviewProviderDisplay(r.provider).toLowerCase().includes(q) ||
           r.name.toLowerCase().includes(q),
       )
     }

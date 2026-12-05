@@ -25,7 +25,7 @@ export const FAQS: FAQ[] = [
     category: 'About Physical Therapy',
     question: 'Are your therapists licensed and qualified?',
     answer:
-      'Absolutely. All our physical therapists hold a Doctor of Physical Therapy (DPT) degree and are fully licensed in New York State. Our team of 15+ specialists brings expertise in orthopedics, neurology, geriatrics, pelvic health, and more. NYC Home Rehab was founded by Dr. Jerome T. Rivera Jr., PT, DPT.',
+      'Our team includes physical therapists, physical therapist assistants, licensed massage therapists, and a licensed acupuncturist. Each clinician\'s degrees, licenses, and certifications are listed on their profile on our Meet Our Therapists page. Our care team brings expertise in orthopedics, neurology, geriatrics, pelvic health, and more. NYC Home Rehab was founded by Dr. Jerome T. Rivera Jr., PT, DPT.',
     keywords: ['licensed', 'qualified', 'certified', 'doctor', 'dpt', 'therapist', 'team', 'credentials', 'experience', 'qualify'],
     suggestedActions: ['book_appointment', 'view_services'],
   },
@@ -135,6 +135,15 @@ export const FAQS: FAQ[] = [
       'We treat a wide range of conditions including back and neck pain, post-surgical rehabilitation, knee and hip replacement recovery, stroke and neurological conditions, balance disorders and fall prevention, pelvic floor dysfunction, sports injuries, arthritis, COPD, and more. We offer 21+ specialized services.',
     keywords: ['conditions', 'treat', 'back pain', 'knee', 'hip', 'neck', 'stroke', 'surgery', 'rehab', 'injury', 'arthritis', 'balance', 'fall', 'pelvic', 'sports', 'neurological', 'pain'],
     suggestedActions: ['view_services', 'book_appointment'],
+  },
+  {
+    id: 'massage-therapy',
+    category: 'Treatment & Conditions',
+    question: 'Do you offer massage therapy?',
+    answer:
+      'Yes! Massage Therapy is available with Jonathan Choi, LMT, a New York State Licensed Massage Therapist with nearly two decades of experience. It\'s currently available exclusively at our Midtown Manhattan clinic on Mondays (11:00 AM – 8:00 PM) and Wednesdays (11:00 AM – 7:00 PM). Insurance coverage may be available for eligible services — benefits must be verified before treatment.',
+    keywords: ['massage', 'massage therapy', 'jonathan', 'choi', 'lmt', 'licensed massage therapist', 'body work', 'deep tissue'],
+    suggestedActions: ['book_appointment', 'view_services'],
   },
 
   // ── POLICIES ───────────────────────────────────────────────────────────────

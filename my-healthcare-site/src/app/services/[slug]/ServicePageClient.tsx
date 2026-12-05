@@ -159,6 +159,7 @@ export default function ServicePageClient({ service }: { service: Service }) {
                 variant="white"
                 size="lg"
                 text="Book This Service"
+                defaultReason={`I'd like to book ${service.name}.`}
                 className="shadow-2xl hover:scale-105 transition-transform duration-300"
               />
               <a
@@ -276,7 +277,9 @@ export default function ServicePageClient({ service }: { service: Service }) {
                       </div>
                       <div>
                         <p className="text-xs text-gray-500">Insurance</p>
-                        <p className="text-sm font-semibold text-gray-800">Medicare & Most Plans</p>
+                        <p className="text-sm font-semibold text-gray-800">
+                          {service.insuranceNote ? 'Coverage May Vary' : 'Medicare & Most Plans'}
+                        </p>
                       </div>
                     </li>
                     <li className="flex items-center gap-3">
@@ -292,7 +295,18 @@ export default function ServicePageClient({ service }: { service: Service }) {
                     </li>
                   </ul>
 
-                  <BookNowButton variant="primary" size="md" className="w-full justify-center mb-3" />
+                  {service.insuranceNote && (
+                    <p className="text-xs text-gray-500 leading-relaxed mb-4 bg-white border border-primary-100 rounded-lg p-3">
+                      {service.insuranceNote}
+                    </p>
+                  )}
+
+                  <BookNowButton
+                    variant="primary"
+                    size="md"
+                    defaultReason={`I'd like to book ${service.name}.`}
+                    className="w-full justify-center mb-3"
+                  />
                   <a
                     href="tel:+13479970221"
                     className="flex items-center justify-center gap-2 text-primary-600 text-sm font-medium hover:text-primary-500 transition-colors"

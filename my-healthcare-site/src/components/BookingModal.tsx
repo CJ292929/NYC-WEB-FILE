@@ -63,9 +63,11 @@ const STEP_LABELS = ['Personal Info', 'Coverage', 'Your Needs']
 interface BookingModalProps {
   isOpen:  boolean
   onClose: () => void
+  // pre-fills the "Reason for Visit" field with context (e.g. a service or provider name)
+  defaultReason?: string
 }
 
-export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
+export default function BookingModal({ isOpen, onClose, defaultReason }: BookingModalProps) {
   const router = useRouter()
   const [step,         setStep]         = useState(1)
   const [isSuccess,    setIsSuccess]    = useState(false)
@@ -88,6 +90,12 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
       setValue('otherInsurance', '', { shouldValidate: false })
     }
   }, [showOtherInsurance, setValue])
+
+  useEffect(() => {
+    if (isOpen && defaultReason) {
+      setValue('reasonForPT', defaultReason, { shouldValidate: false })
+    }
+  }, [isOpen, defaultReason, setValue])
 
   // Escape key + scroll lock
   useEffect(() => {
@@ -209,7 +217,7 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
             {/* BOTTOM: Trust badges — more prominent */}
             <div className="space-y-4">
               {[
-                { Icon: Shield,       title: 'Licensed Professionals', sub: '16 certified therapists' },
+                { Icon: Shield,       title: 'Meet our care team', sub: 'Credentials on each profile' },
                 { Icon: Clock,        title: '24hr Response',          sub: 'Fast appointment confirmation' },
                 { Icon: CheckCircle2, title: 'Insurance Accepted',     sub: '20+ major providers' },
               ].map(({ Icon, title, sub }) => (

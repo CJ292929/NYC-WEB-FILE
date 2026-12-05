@@ -242,6 +242,44 @@ export const BLOG_POSTS: BlogPost[] = [
     featured: false,
     tags: ['stroke', 'neurological', 'rehabilitation', 'in-home PT'],
   },
+  {
+    slug: 'massage-therapy-now-available',
+    title: 'Massage Therapy Is Now Available at NYC Home Rehab',
+    excerpt:
+      'NYC Home Rehab Physical Therapy now offers massage therapy with Jonathan Choi, LMT, a New York State Licensed Massage Therapist with nearly two decades of clinical experience — available at our Midtown Manhattan location.',
+    content: `
+      We're pleased to announce that massage therapy is now available at NYC Home Rehab Physical Therapy, provided by Jonathan Choi, a New York State Licensed Massage Therapist (LMT) with nearly two decades of experience in clinical massage therapy, injury recovery, pain management, and wellness.
+
+      **About Jonathan Choi, LMT**
+      Jonathan has worked alongside physical therapists, chiropractors, acupuncturists, physicians, and fitness professionals, helping patients manage pain, improve mobility, and recover from sports injuries, work-related injuries, surgery, and other musculoskeletal conditions. His approach is individualized and focused on each patient's specific needs and goals.
+
+      **What Massage Therapy Can Support**
+      - Reducing muscle tension and tightness
+      - Supporting improved mobility and range of motion
+      - Recovery support for sports and work-related injuries
+      - Complementing pain management as part of a broader treatment plan
+      - Post-surgical recovery support, where appropriate
+      - Individualized, wellness-focused care
+
+      **Where and When**
+      Massage Therapy with Jonathan Choi is currently available exclusively at our Midtown Manhattan clinic (25 W 45th St, Suite 507):
+      - Monday: 11:00 AM – 8:00 PM
+      - Wednesday: 11:00 AM – 7:00 PM
+
+      **Insurance**
+      Insurance coverage may be available for eligible services. Coverage and benefits vary by plan and must be verified before treatment. Please contact our office or your insurance provider to confirm your benefits and eligibility.
+
+      Ready to book? Call us at 347-997-0221 or book online to schedule with Jonathan.
+    `,
+    category: 'Announcements',
+    author: 'NYC Home Rehab Physical Therapy',
+    authorTitle: 'Team Announcement',
+    date: 'September 1, 2026',
+    readTime: '3 min read',
+    image: '/images/services/medical-massage.jpeg',
+    featured: false,
+    tags: ['massage therapy', 'Jonathan Choi', 'Midtown Manhattan', 'announcement'],
+  },
 ]
 
 export function getBlogBySlug(slug: string): BlogPost | undefined {

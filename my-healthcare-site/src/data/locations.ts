@@ -38,6 +38,7 @@ export const CLINIC_LOCATIONS: ClinicLocation[] = [
       'Post-Surgical Rehabilitation',
       'Pelvic Floor Therapy',
       'Sports Rehabilitation',
+      'Massage Therapy',
     ],
     description:
       'Our Midtown Manhattan clinic is conveniently located in the heart of the city, just steps from Bryant Park. We serve patients from across Manhattan, offering a full range of physical therapy services in a modern, welcoming environment.',

@@ -62,6 +62,7 @@ export const servicesMegaMenu: MegaMenuConfig = {
         { title: 'Post-Surgical Rehab',       href: '/services/post-surgical-rehabilitation' },
         { title: 'Pelvic Floor Therapy',      href: '/services/pelvic-floor-therapy' },
         { title: 'Balance & Fall Prevention', href: '/services/balance-fall-prevention-training' },
+        { title: 'Massage Therapy',           href: '/services/massage-therapy' },
       ],
     },
   ],

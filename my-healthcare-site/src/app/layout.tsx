@@ -175,6 +175,7 @@ const jsonLd = {
     'Pain Management Therapy',
     'Spinal Decompression',
     'Acupuncture',
+    'Massage Therapy',
   ],
 }
 

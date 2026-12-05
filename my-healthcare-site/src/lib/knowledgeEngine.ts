@@ -8,7 +8,7 @@ import { FAQS } from '@/data/faqs'
 import { SERVICES } from '@/data/services'
 import { CLINIC_LOCATIONS, IN_HOME_SERVICE_AREAS } from '@/data/locations'
 import { INSURANCE_PROVIDERS } from '@/data/insurance'
-import { THERAPISTS } from '@/data/therapists'
+import { ACTIVE_THERAPISTS as THERAPISTS } from '@/data/therapists'
 
 interface KnowledgeEntry {
   id: string
@@ -150,7 +150,7 @@ function buildEntries(): KnowledgeEntry[] {
   const therapistList = THERAPISTS.map(t => `• ${t.name}, ${t.credentials}`).join('\n')
   entries.push({
     id: 'therapists',
-    content: `NYC Home Rehab has ${THERAPISTS.length} licensed physical therapists. All hold a Doctor of Physical Therapy (DPT) degree and are fully licensed in New York State. Our team specializes in orthopedics, neurology, geriatrics, pelvic health, sports rehabilitation, and more. The clinic was founded by Dr. Jerome T. Rivera Jr., PT, DPT.\n\nOur therapists:\n${therapistList}`,
+    content: `NYC Home Rehab's team of ${THERAPISTS.length} clinicians includes physical therapists, physical therapist assistants, licensed massage therapists, and a licensed acupuncturist. Our team specializes in orthopedics, neurology, geriatrics, pelvic health, sports rehabilitation, and more. The clinic was founded by Dr. Jerome T. Rivera Jr., PT, DPT.\n\nOur team:\n${therapistList}`,
     keywords: [
       'therapist', 'team', 'staff', 'doctor', 'dpt', 'licensed', 'who', 'qualified',
       'specialist', 'credentials', 'experience', 'founder', 'jerome', 'rivera',
@@ -192,7 +192,7 @@ function buildEntries(): KnowledgeEntry[] {
 
   entries.push({
     id: 'about',
-    content: 'NYC Home Rehab Physical Therapy is a leading provider of in-home and outpatient physical therapy services across Manhattan, Brooklyn, and Queens. Founded by Dr. Jerome T. Rivera Jr., PT, DPT, we specialize in bringing expert, personalized rehabilitation directly to patients in the comfort of their own homes. We have 16+ licensed therapists and 21+ specialized services. No referral needed — New York State allows direct access to physical therapy.',
+    content: 'NYC Home Rehab Physical Therapy is a leading provider of in-home and outpatient physical therapy services across Manhattan, Brooklyn, and Queens. Founded by Dr. Jerome T. Rivera Jr., PT, DPT, we specialize in bringing expert, personalized rehabilitation directly to patients in the comfort of their own homes. Meet our care team on our Meet Our Therapists page, where the credentials of each clinician are listed. We offer 21+ specialized services. No referral needed — New York State allows direct access to physical therapy.',
     keywords: [
       'about', 'nyc home rehab', 'company', 'who are', 'what is', 'founded',
       'history', 'mission', 'overview', 'clinic', 'practice', 'organization',

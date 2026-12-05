@@ -45,3 +45,7 @@ next-env.d.ts
 
 # OS
 Thumbs.db
+
+# All env files (Vercel OIDC token, secrets); keep the template tracked
+.env*
+!.env.example

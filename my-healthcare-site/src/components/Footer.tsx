@@ -23,6 +23,7 @@ const SERVICE_LINKS = [
   { label: 'Pelvic Floor Vitality', href: '/services/pelvic-floor-vitality-program' },
   { label: 'Pain Management Therapy', href: '/services/pain-management-therapy' },
   { label: 'Therapeutic Exercise', href: '/services/therapeutic-exercise-programs' },
+  { label: 'Massage Therapy', href: '/services/massage-therapy' },
 ]
 
 const SOCIAL_LINKS = [
